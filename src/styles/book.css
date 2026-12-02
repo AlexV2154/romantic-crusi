@@ -177,10 +177,12 @@ body {
   transform-style: preserve-3d;
   transition: transform 0.95s cubic-bezier(0.645, 0.045, 0.355, 1);
   pointer-events: none;
+  backface-visibility: hidden;
 }
 
 .sheet.is-active-left,
-.sheet.is-active-right {
+.sheet.is-active-right,
+.sheet.is-turning {
   pointer-events: auto;
 }
 
@@ -299,6 +301,7 @@ body {
 .cover-ornament {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
   color: var(--gold);
   font-size: 0.75rem;
@@ -1475,6 +1478,13 @@ body {
   filter: blur(8px);
   pointer-events: none;
   animation: floatShadow 5.2s ease-in-out infinite;
+}
+
+.face svg,
+.btn-open-hero svg,
+.action-btn svg,
+.outside-cta svg {
+  flex-shrink: 0;
 }
 
 /* Respetar preferencia de movimiento reducido */

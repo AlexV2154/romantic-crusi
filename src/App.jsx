@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ANNIVERSARY_DATA } from "./data/anniversaryData";
+import { BookIcon } from "./components/BookIcon";
 import "./styles/book.css";
 
 const TOTAL_SHEETS = 4;
@@ -64,8 +65,37 @@ export default function App() {
     );
   }, [curveLeft, curveRight]);
 
+  const [turningRange, setTurningRange] = useState(null);
+
   const goTo = (nextStep, side = 0) => {
     const clamped = Math.max(0, Math.min(TOTAL_SHEETS, nextStep));
+    if (clamped !== step) {
+      const start = Math.min(step, clamped);
+      const end = Math.max(step, clamped) - 1;
+      const affectedSheets = [];
+      for (let i = start; i <= end; i++) {
+        affectedSheets.push(i);
+      }
+
+      setTurningRange({
+        from: step,
+        to: clamped,
+        direction: clamped > step ? "forward" : "backward",
+        sheets: affectedSheets,
+        pastHalfway: false,
+      });
+
+      // A mitad del giro (475ms = 90°), invertimos el apilamiento para mostrar la cara destino
+      setTimeout(() => {
+        setTurningRange((prev) =>
+          prev ? { ...prev, pastHalfway: true } : null,
+        );
+      }, 475);
+
+      setTimeout(() => {
+        setTurningRange(null);
+      }, 960);
+    }
     setStep(clamped);
     setMobileSide(side);
   };
@@ -154,6 +184,36 @@ export default function App() {
   const handleMouseLeave = () => {
     setTilt({ x: 0, y: 0 });
   };
+
+  const isSheetHidden = (sheetIndex) => {
+    if (!turningRange) return false;
+    const { from, to } = turningRange;
+    if (Math.abs(to - from) <= 1) return false;
+
+    const visibleSheets = new Set([from - 1, from, to - 1, to]);
+    return !visibleSheets.has(sheetIndex);
+  };
+
+  const getSheetZIndex = (sheetIndex) => {
+    if (turningRange && turningRange.sheets.includes(sheetIndex)) {
+      const pos = turningRange.sheets.indexOf(sheetIndex);
+      const revPos = turningRange.sheets.length - 1 - pos;
+
+      if (turningRange.direction === "forward") {
+        // 1ª mitad: arriba la hoja de origen (pos 0); 2ª mitad: arriba la hoja de destino (revPos 0)
+        return turningRange.pastHalfway ? 35 - revPos : 35 - pos;
+      } else {
+        // 1ª mitad: arriba la hoja de origen (revPos 0); 2ª mitad: arriba la hoja de destino (pos 0)
+        return turningRange.pastHalfway ? 35 - pos : 35 - revPos;
+      }
+    }
+
+    if (sheetIndex < step) {
+      return 10 + sheetIndex;
+    }
+    return 10 + (TOTAL_SHEETS - sheetIndex);
+  };
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -230,9 +290,12 @@ export default function App() {
 
               {/* HOJA 0: PORTADA (FRENTE) / PÁG 1 EX-LIBRIS (REVERSO) */}
               <section
-  className={`sheet ${step > 0 ? "flipped" : ""} ${step === 1 ? "is-active-left" : ""} ${step === 0 ? "is-active-right" : ""}`}
-  style={{ zIndex: step === 0 ? 20 : step === 1 ? 15 : 2 }}
->
+                className={`sheet ${step > 0 ? "flipped" : ""} ${step === 1 ? "is-active-left" : ""} ${step === 0 ? "is-active-right" : ""}`}
+                style={{
+                  zIndex: getSheetZIndex(0),
+                  visibility: isSheetHidden(0) ? "hidden" : "visible",
+                }}
+              >
                 <div className="face front cover-face">
                   <div className="cover-frame">
                     <span className="corner tl" />
@@ -244,12 +307,16 @@ export default function App() {
                       <div className="cover-pill">
                         {ANNIVERSARY_DATA.editionBadge}
                       </div>
-                      <div className="cover-ornament">✦</div>
+                      <div className="cover-ornament">
+                        <BookIcon name="sparkle" size={13} />
+                      </div>
                     </div>
 
                     <div className="cover-medallion">
                       <div className="medallion-ring">
-                        <span className="medallion-heart">♥</span>
+                        <span className="medallion-heart">
+                          <BookIcon name="heart" size={26} />
+                        </span>
                       </div>
                     </div>
 
@@ -257,7 +324,9 @@ export default function App() {
                       <h1 className="cover-title">
                         {ANNIVERSARY_DATA.coverTitle}
                       </h1>
-                      <div className="cover-small-heart">♥</div>
+                      <div className="cover-small-heart">
+                        <BookIcon name="heart" size={11} />
+                      </div>
                       <p className="cover-subtitle">
                         {ANNIVERSARY_DATA.coverSubtitle}
                       </p>
@@ -279,7 +348,7 @@ export default function App() {
 
                   <div className="exlibris-wrap">
                     <div className="exlibris-badge">
-                      <span>♥</span>
+                      <BookIcon name="heart" size={15} />
                       <small>{ANNIVERSARY_DATA.exLibrisShortDate}</small>
                     </div>
                     <p className="exlibris-sub">EX-LIBRIS AMORIS</p>
@@ -293,7 +362,9 @@ export default function App() {
                       <span>INSCRIPCIÓN</span>
                       <strong>{ANNIVERSARY_DATA.exLibrisDate}</strong>
                     </div>
-                    <p className="exlibris-check">✓ ARCHIVO INALTERABLE</p>
+                    <p className="exlibris-check">
+                      <BookIcon name="check" size={11} /> ARCHIVO INALTERABLE
+                    </p>
                   </div>
 
                   <div className="quote-block">
@@ -302,7 +373,15 @@ export default function App() {
                   </div>
 
                   <div className="inner-footer">
-                    <span>✦ VOLUMEN I</span>
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.3rem",
+                      }}
+                    >
+                      <BookIcon name="sparkle" size={11} /> VOLUMEN I
+                    </span>
                     <span className="folio-num">1</span>
                   </div>
                 </div>
@@ -310,9 +389,12 @@ export default function App() {
 
               {/* HOJA 1: PÁG 2 ÍNDICE (FRENTE) / PÁG 3 GALERÍA POLAROID (REVERSO) */}
               <section
-  className={`sheet ${step > 1 ? "flipped" : ""} ${step === 2 ? "is-active-left" : ""} ${step === 1 ? "is-active-right" : ""}`}
-  style={{ zIndex: step === 1 ? 16 : step === 2 ? 15 : 3 }}
->
+                className={`sheet ${step > 1 ? "flipped" : ""} ${step === 2 ? "is-active-left" : ""} ${step === 1 ? "is-active-right" : ""}`}
+                style={{
+                  zIndex: getSheetZIndex(1),
+                  visibility: isSheetHidden(1) ? "hidden" : "visible",
+                }}
+              >
                 <div className="face front paper-light">
                   <div className="inner-header">
                     <span>TABLA DE MOMENTOS</span>
@@ -320,7 +402,16 @@ export default function App() {
                   </div>
 
                   <div>
-                    <p className="toc-kicker">📖 SUMARIO CEREMONIAL</p>
+                    <p
+                      className="toc-kicker"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.35rem",
+                      }}
+                    >
+                      <BookIcon name="book" size={12} /> SUMARIO CEREMONIAL
+                    </p>
                     <h2 className="toc-heading">Índice de Capítulos</h2>
                     <p className="toc-lead">
                       Un recorrido por lo que fuimos, somos y seremos.
@@ -340,15 +431,33 @@ export default function App() {
                           <small>{ch.subtitle}</small>
                         </span>
                         <span className="toc-pill">{ch.tag}</span>
-                        <span className="toc-pg">{ch.pageLabel} ›</span>
+                        <span
+                          className="toc-pg"
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.15rem",
+                          }}
+                        >
+                          {ch.pageLabel}{" "}
+                          <BookIcon name="chevron-right" size={12} />
+                        </span>
                       </button>
                     ))}
                   </div>
 
                   <div className="inner-footer">
                     <span className="folio-num">2</span>
-                    <button className="pill-btn" onClick={() => goTo(2, 0)}>
-                      COMENZAR LECTURA →
+                    <button
+                      className="pill-btn"
+                      onClick={() => goTo(2, 0)}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.35rem",
+                      }}
+                    >
+                      COMENZAR LECTURA <BookIcon name="arrow-right" size={12} />
                     </button>
                   </div>
                 </div>
@@ -398,9 +507,12 @@ export default function App() {
 
               {/* HOJA 2: PÁG 4 REVERSO POLAROID (FRENTE) / PÁG 5 MEDIDOR DE AMOR (REVERSO) */}
               <section
-  className={`sheet ${step > 2 ? "flipped" : ""} ${step === 3 ? "is-active-left" : ""} ${step === 2 ? "is-active-right" : ""}`}
-  style={{ zIndex: step === 2 ? 16 : step === 3 ? 15 : 4 }}
->
+                className={`sheet ${step > 2 ? "flipped" : ""} ${step === 3 ? "is-active-left" : ""} ${step === 2 ? "is-active-right" : ""}`}
+                style={{
+                  zIndex: getSheetZIndex(2),
+                  visibility: isSheetHidden(2) ? "hidden" : "visible",
+                }}
+              >
                 <div className="face front paper-blush">
                   <div className="inner-header">
                     <span>REVERSO DE LA POLAROID</span>
@@ -427,8 +539,16 @@ export default function App() {
                         className="play-mini"
                         onClick={() => setIsPlayingSong((prev) => !prev)}
                         title="Reproducir / Pausar"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
                       >
-                        {isPlayingSong ? "❚❚" : "▶"}
+                        <BookIcon
+                          name={isPlayingSong ? "pause" : "play"}
+                          size={12}
+                        />
                       </button>
                       <div className="song-meta">
                         <strong>{activeMemory.songTitle}</strong>
@@ -441,6 +561,12 @@ export default function App() {
 
                     <button
                       className="flip-back-btn"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "0.35rem",
+                      }}
                       onClick={() => {
                         const idx = ANNIVERSARY_DATA.memories.findIndex(
                           (m) => m.id === activeMemory.id,
@@ -452,7 +578,8 @@ export default function App() {
                         handleSelectMemory(nextMem.id);
                       }}
                     >
-                      ↻ VOLVER A GIRAR LA FOTO
+                      <BookIcon name="rotate" size={12} /> VOLVER A GIRAR LA
+                      FOTO
                     </button>
                   </div>
                 </div>
@@ -476,7 +603,9 @@ export default function App() {
                       onClick={handleAddLove}
                       title="Toca el corazón"
                     >
-                      <span className="heart-glyph">♥</span>
+                      <span className="heart-glyph">
+                        <BookIcon name="heart" size={34} />
+                      </span>
                     </button>
 
                     <div className="meter-cal-label">
@@ -506,8 +635,16 @@ export default function App() {
                       </div>
                     </div>
 
-                    <button className="btn-add-love" onClick={handleAddLove}>
-                      AÑADIR MÁS AMOR ♥
+                    <button
+                      className="btn-add-love"
+                      onClick={handleAddLove}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.35rem",
+                      }}
+                    >
+                      AÑADIR MÁS AMOR <BookIcon name="heart" size={12} />
                     </button>
                   </div>
 
@@ -520,9 +657,12 @@ export default function App() {
 
               {/* HOJA 3: PÁG 6 SORTEO (FRENTE) / PÁG 7 EPÍLOGO CARTA (REVERSO) */}
               <section
-  className={`sheet ${step > 3 ? "flipped" : ""} ${step === 4 ? "is-active-left" : ""} ${step === 3 ? "is-active-right" : ""}`}
-  style={{ zIndex: step === 3 ? 16 : step === 4 ? 15 : 5 }}
->
+                className={`sheet ${step > 3 ? "flipped" : ""} ${step === 4 ? "is-active-left" : ""} ${step === 3 ? "is-active-right" : ""}`}
+                style={{
+                  zIndex: getSheetZIndex(3),
+                  visibility: isSheetHidden(3) ? "hidden" : "visible",
+                }}
+              >
                 <div className="face front paper-dark">
                   <div className="dark-header">
                     <span>IV</span>
@@ -553,7 +693,16 @@ export default function App() {
                       {ANNIVERSARY_DATA.vouchers[voucherIndex]}
                     </div>
                     <div className="voucher-meta">
-                      <span>◷ Vencimiento: ¡Nunca caduca!</span>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "0.25rem",
+                        }}
+                      >
+                        <BookIcon name="clock" size={11} /> Vencimiento: ¡Nunca
+                        caduca!
+                      </span>
                       <em>Canjeable con un abrazo</em>
                     </div>
                   </div>
@@ -562,21 +711,43 @@ export default function App() {
                     <button
                       className="btn-gold-voucher"
                       onClick={handleGenerateVoucher}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "0.4rem",
+                      }}
                     >
-                      ⊞ GENERAR NUEVO VALE ⊙
+                      <BookIcon name="ticket" size={13} /> GENERAR NUEVO VALE
                     </button>
                     <p className="voucher-subnote">
                       Tiradas ilimitadas · Garantía de mimos infinitos
                     </p>
 
                     <div className="voucher-history">
-                      <div className="voucher-history-title">
-                        ❐ HISTORIAL DE VALES DESBLOQUEADOS:
+                      <div
+                        className="voucher-history-title"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "0.3rem",
+                        }}
+                      >
+                        <BookIcon name="list" size={11} /> HISTORIAL DE VALES
+                        DESBLOQUEADOS:
                       </div>
                       <div className="voucher-history-list">
                         {unlockedVouchers.map((item, i) => (
-                          <span key={`${item}-${i}`} className="voucher-chip">
-                            ⊙ {item}
+                          <span
+                            key={`${item}-${i}`}
+                            className="voucher-chip"
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "0.25rem",
+                            }}
+                          >
+                            <BookIcon name="ticket" size={10} /> {item}
                           </span>
                         ))}
                       </div>
@@ -622,8 +793,13 @@ export default function App() {
                     <button
                       className="btn-close-book"
                       onClick={() => goTo(0, 0)}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.35rem",
+                      }}
                     >
-                      📖 CERRAR NUESTRO LIBRO
+                      <BookIcon name="book" size={12} /> CERRAR NUESTRO LIBRO
                     </button>
                     <span>PÁGINA 7</span>
                   </div>
@@ -632,9 +808,12 @@ export default function App() {
 
               {/* HOJA 4: PÁG 8 CÁPSULA DE PROMESAS */}
               <section
-  className={`sheet ${step === 4 ? "is-active-right" : ""}`}
-  style={{ zIndex: step === 4 ? 16 : 1 }}
->
+                className={`sheet ${step === 4 ? "is-active-right" : ""}`}
+                style={{
+                  zIndex: getSheetZIndex(4),
+                  visibility: isSheetHidden(4) ? "hidden" : "visible",
+                }}
+              >
                 <div className="face front paper-dark">
                   <div className="promises-panel">
                     <div className="promises-top-row">
@@ -663,7 +842,16 @@ export default function App() {
                     <div className="milestone-box">
                       <div>
                         <div className="promises-kicker">HITO DEL CORAZÓN</div>
-                        <strong>♥ {ANNIVERSARY_DATA.milestoneLabel}</strong>
+                        <strong
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.3rem",
+                          }}
+                        >
+                          <BookIcon name="heart" size={13} />{" "}
+                          {ANNIVERSARY_DATA.milestoneLabel}
+                        </strong>
                       </div>
                       <span style={{ opacity: 0.6 }}>•••</span>
                     </div>
@@ -674,14 +862,27 @@ export default function App() {
                       <button
                         className="btn-pdf"
                         onClick={() => window.print()}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: "0.3rem",
+                        }}
                       >
-                        ⇩ GUARDAR RECUERDO EN PDF
+                        <BookIcon name="download" size={12} /> GUARDAR RECUERDO
+                        EN PDF
                       </button>
                       <button
                         className="btn-whatsapp"
                         onClick={handleShareWhatsApp}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: "0.3rem",
+                        }}
                       >
-                        ✈ ENVIAR POR WHATSAPP
+                        <BookIcon name="send" size={12} /> ENVIAR POR WHATSAPP
                       </button>
                     </div>
 
@@ -699,7 +900,8 @@ export default function App() {
           </div>
           <div className={`outside-cta ${step !== 0 ? "hidden" : ""}`}>
             <button className="btn-open-hero" onClick={() => goTo(1, 0)}>
-              <span>📖</span> ABRIR NUESTRO LIBRO <span>‹</span>
+              <BookIcon name="book" size={15} /> ABRIR NUESTRO LIBRO{" "}
+              <BookIcon name="chevron-left" size={14} />
             </button>
             <p className="outside-hint">
               • Toca para desatar el lazo y recorrer nuestras memorias •
@@ -713,15 +915,29 @@ export default function App() {
           className="action-btn"
           disabled={step === 0}
           onClick={handlePrev}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.3rem",
+          }}
         >
-          ← ANTERIOR
+          <BookIcon name="arrow-left" size={12} /> ANTERIOR
         </button>
         <span className="page-status">
           {STEP_LABELS[step]}
           {isMobile && step > 0 ? ` (${mobileSide === 0 ? "Izq" : "Der"})` : ""}
         </span>
-        <button className="action-btn" disabled={isAtEnd} onClick={handleNext}>
-          SIGUIENTE →
+        <button
+          className="action-btn"
+          disabled={isAtEnd}
+          onClick={handleNext}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.3rem",
+          }}
+        >
+          SIGUIENTE <BookIcon name="arrow-right" size={12} />
         </button>
       </footer>
     </div>
