@@ -17,8 +17,6 @@ export default function App() {
   const [step, setStep] = useState(0);
   const [mobileSide, setMobileSide] = useState(0);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 700);
-  const [curveLeft, setCurveLeft] = useState(16);
-  const [curveRight, setCurveRight] = useState(16);
 
   // Estado Galería Polaroid (Cap. II)
   const [selectedId, setSelectedId] = useState(ANNIVERSARY_DATA.memories[1].id);
@@ -54,16 +52,6 @@ export default function App() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  useEffect(() => {
-    document.documentElement.style.setProperty(
-      "--curve-left",
-      `${curveLeft}px`,
-    );
-    document.documentElement.style.setProperty(
-      "--curve-right",
-      `${curveRight}px`,
-    );
-  }, [curveLeft, curveRight]);
 
   const [turningRange, setTurningRange] = useState(null);
 
@@ -159,31 +147,60 @@ export default function App() {
     ? step === TOTAL_SHEETS
     : step === TOTAL_SHEETS && mobileSide === 1;
 
-  // Estado de inclinación sutil con el puntero (sin mover el libro de lugar)
+  // Estado de inclinación sutil + posición de luz con el puntero
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [spot, setSpot] = useState({ x: -500, y: -500, visible: false });
 
-  const handleMouseMove = (e) => {
+  useEffect(() => {
     if (isMobile) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
 
-    // Normalizamos entre -1 y 1 y aplicamos un rango suave (máx ~4.5 grados)
-    const normX = (e.clientX - centerX) / (rect.width / 2);
-    const normY = (e.clientY - centerY) / (rect.height / 2);
+    const updateFromPointer = (clientX, clientY) => {
+      const bookEl = document.querySelector(".book");
+      const refRect = bookEl
+        ? bookEl.getBoundingClientRect()
+        : {
+            left: window.innerWidth / 2,
+            top: window.innerHeight / 2,
+            width: 430,
+            height: 585,
+          };
 
-    const clampedX = Math.max(-1, Math.min(1, normX));
-    const clampedY = Math.max(-1, Math.min(1, normY));
+      const centerX = refRect.left + refRect.width / 2;
+      const centerY = refRect.top + refRect.height / 2;
 
-    setTilt({
-      x: (-clampedY * 4.2).toFixed(2),
-      y: (clampedX * 5).toFixed(2),
-    });
-  };
+      const normX = (clientX - centerX) / (refRect.width / 2);
+      const normY = (clientY - centerY) / (refRect.height / 2);
 
-  const handleMouseLeave = () => {
-    setTilt({ x: 0, y: 0 });
-  };
+      const clampedTiltX = Math.max(-1, Math.min(1, normX));
+      const clampedTiltY = Math.max(-1, Math.min(1, normY));
+
+      setTilt({
+        x: (-clampedTiltY * 4.2).toFixed(2),
+        y: (clampedTiltX * 5).toFixed(2),
+      });
+
+      setSpot({
+        x: clientX,
+        y: clientY,
+        visible: true,
+      });
+    };
+
+    const onMouseMove = (e) => updateFromPointer(e.clientX, e.clientY);
+    const onMouseOut = (e) => {
+      if (!e.relatedTarget && !e.toElement) {
+        setTilt({ x: 0, y: 0 });
+        setSpot((prev) => ({ ...prev, visible: false }));
+      }
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseout", onMouseOut);
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseout", onMouseOut);
+    };
+  }, [isMobile]);
 
   const isSheetHidden = (sheetIndex) => {
     if (!turningRange) return false;
@@ -214,8 +231,34 @@ export default function App() {
     return 10 + (TOTAL_SHEETS - sheetIndex);
   };
 
+  const [showIntro, setShowIntro] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowIntro(false);
+    }, 1050);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="app-shell">
+      {showIntro && (
+        <div className="intro-splash" aria-hidden="true">
+          <div className="intro-heart-pulse">
+            <BookIcon name="heart" size={44} />
+          </div>
+        </div>
+      )}
+      
+      {!isMobile && (
+        <div
+          className={`cursor-light ${spot.visible ? "is-visible" : ""}`}
+          style={{
+            "--mouse-x": `${spot.x}px`,
+            "--mouse-y": `${spot.y}px`,
+          }}
+        />
+      )}
       <header className="topbar">
         <div className="brand">
           <div className="brand-title">{ANNIVERSARY_DATA.brandTitle}</div>
@@ -246,36 +289,10 @@ export default function App() {
           </button>
         </nav>
 
-        <div className="curve-tools">
-          <label className="curve-box">
-            <span>CURVA IZQ</span>
-            <input
-              type="range"
-              min="0"
-              max="40"
-              value={curveLeft}
-              onChange={(e) => setCurveLeft(Number(e.target.value))}
-            />
-            <strong>{curveLeft}px</strong>
-          </label>
-          <label className="curve-box">
-            <span>CURVA DER</span>
-            <input
-              type="range"
-              min="0"
-              max="40"
-              value={curveRight}
-              onChange={(e) => setCurveRight(Number(e.target.value))}
-            />
-            <strong>{curveRight}px</strong>
-          </label>
-        </div>
       </header>
 
       <main
         className="stage"
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
       >
         <div className={`book-wrapper ${step === 0 ? "is-closed" : ""}`}>
           <div
@@ -410,7 +427,7 @@ export default function App() {
                         gap: "0.35rem",
                       }}
                     >
-                      <BookIcon name="book" size={12} /> SUMARIO CEREMONIAL
+                      <BookIcon name="book-open" size={12} /> SUMARIO CEREMONIAL
                     </p>
                     <h2 className="toc-heading">Índice de Capítulos</h2>
                     <p className="toc-lead">
@@ -799,7 +816,7 @@ export default function App() {
                         gap: "0.35rem",
                       }}
                     >
-                      <BookIcon name="book" size={12} /> CERRAR NUESTRO LIBRO
+                      <BookIcon name="book-closed" size={12} /> CERRAR NUESTRO LIBRO
                     </button>
                     <span>PÁGINA 7</span>
                   </div>
@@ -900,7 +917,7 @@ export default function App() {
           </div>
           <div className={`outside-cta ${step !== 0 ? "hidden" : ""}`}>
             <button className="btn-open-hero" onClick={() => goTo(1, 0)}>
-              <BookIcon name="book" size={15} /> ABRIR NUESTRO LIBRO{" "}
+              <BookIcon name="book-open" size={15} /> ABRIR NUESTRO LIBRO{" "}
               <BookIcon name="chevron-left" size={14} />
             </button>
             <p className="outside-hint">

@@ -229,6 +229,12 @@ body {
   cursor: pointer;
 }
 
+
+
+.book-wrapper:hover .face::after {
+  opacity: 1;
+}
+
 /* ================= PORTADA REALISTA (COMO MOCKUP 2) ================= */
 .cover-face {
   padding: 1.15rem 1.25rem 1.15rem 1.55rem;
@@ -260,6 +266,44 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
+}
+
+/* ================= LUZ EN EL PUNTERO DEL MOUSE ================= */
+.cursor-light {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    115px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+    rgba(255, 232, 185, 0.22) 0%,
+    rgba(231, 192, 107, 0.08) 45%,
+    rgba(0, 0, 0, 0) 75%
+  );
+  mix-blend-mode: screen;
+}
+
+.cursor-light.is-visible {
+  opacity: 1;
+}
+
+/* Asegurar que los botones queden por encima de la luz y mantengan su hover nítido */
+.topbar,
+.bottombar,
+.outside-cta {
+  z-index: 40;
+}
+
+.app-shell:has(button:hover, a:hover, input:hover, .toc-card:hover, .polaroid-card:hover) .cursor-light {
+  opacity: 0.22;
+}
+
+@media (max-width: 700px), (prefers-reduced-motion: reduce) {
+  .cursor-light {
+    display: none;
+  }
 }
 
 /* Marco fino interior con esquineros dorados */
@@ -570,6 +614,12 @@ body {
 
   .page-status {
     font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 700px), (prefers-reduced-motion: reduce) {
+  .face::after {
+    display: none;
   }
 }
 /* ================= PÁGINAS INTERIORES: EX-LIBRIS E ÍNDICE ================= */
@@ -1487,11 +1537,22 @@ body {
   flex-shrink: 0;
 }
 
+/* No opacar los botones cuando el mouse pasa por encima de ellos */
+.book-wrapper:has(.face button:hover, .face a:hover, .face input:hover) .face::after {
+  opacity: 0.18;
+}
+
 /* Respetar preferencia de movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
   .book-wrapper,
   .book-wrapper::after {
     animation: none;
+  }
+}
+
+@media (max-width: 700px), (prefers-reduced-motion: reduce) {
+  .face::after {
+    display: none;
   }
 }
 
@@ -1506,22 +1567,70 @@ body {
 }
 
 /* Portada con canto/grosor más pronunciado */
-.cover-face {
-  border-bottom: 9px solid #5e1b2b;
-  border-right: 4px solid #7d2138;
-  box-shadow:
-    6px 3px 0 #cfc3b4,
-    9px 5px 0 #a99c8c,
-    12px 7px 0 #efe6da,
-    15px 9px 0 #5c1a2a,
-    0 34px 70px rgba(0, 0, 0, 0.9),
-    inset 0 0 32px rgba(0, 0, 0, 0.55);
-}
+
 
 
 @media (prefers-reduced-motion: reduce) {
   .tilt-layer {
     transform: none !important;
     transition: none;
+  }
+}
+
+/* ================= ANIMACIÓN DE ENTRADA: CORAZÓN QUE SE EXPANDE ================= */
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 50%, #2d1017 0%, #14070a 78%);
+  pointer-events: none;
+  animation: introBackdropFade 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.intro-heart-pulse {
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 22px rgba(231, 192, 107, 0.55));
+  transform-origin: center;
+  animation: introHeartExpand 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes introHeartExpand {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
+  28% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(0.98);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(28);
+    opacity: 0;
+  }
+}
+
+@keyframes introBackdropFade {
+  0% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-splash {
+    display: none;
   }
 }
