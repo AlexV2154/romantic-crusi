@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { ANNIVERSARY_DATA } from "./data/anniversaryData";
 import { BookIcon } from "./components/BookIcon";
 import "./styles/book.css";
@@ -58,6 +58,7 @@ export default function App() {
   const goTo = (nextStep, side = 0) => {
     const clamped = Math.max(0, Math.min(TOTAL_SHEETS, nextStep));
     if (clamped !== step) {
+      playPageFlipSfx();
       const start = Math.min(step, clamped);
       const end = Math.max(step, clamped) - 1;
       const affectedSheets = [];
@@ -88,11 +89,15 @@ export default function App() {
     setMobileSide(side);
   };
 
+  const [clickedPolaroidId, setClickedPolaroidId] = useState(null);
   const handleSelectMemory = (id) => {
     setIsFlippingNote(true);
     setSelectedId(id);
+    setClickedPolaroidId(id);
     if (isMobile) setMobileSide(1);
+
     setTimeout(() => setIsFlippingNote(false), 320);
+    setTimeout(() => setClickedPolaroidId(null), 360);
   };
 
   const handleAddLove = () => {
@@ -132,14 +137,20 @@ export default function App() {
   const handleNext = () => {
     if (!isMobile) return goTo(step + 1);
     if (step === 0) return goTo(1, 0);
-    if (mobileSide === 0) return setMobileSide(1);
+    if (mobileSide === 0) {
+      playPageFlipSfx();
+      return setMobileSide(1);
+    }
     if (step < TOTAL_SHEETS) return goTo(step + 1, 0);
   };
 
   const handlePrev = () => {
     if (!isMobile) return goTo(step - 1);
     if (step === 0) return;
-    if (mobileSide === 1) return setMobileSide(0);
+    if (mobileSide === 1) {
+      playPageFlipSfx();
+      return setMobileSide(0);
+    }
     goTo(step - 1, step - 1 === 0 ? 0 : 1);
   };
 
@@ -240,8 +251,110 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
+  // BOTÓN DE AUDIO
+  const [isMusicMuted, setIsMusicMuted] = useState(false);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const audioRef = useRef(null);
+  const userMutedRef = useRef(false);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.volume = 0.35;
+
+    const tryAutoplay = () => {
+      if (userMutedRef.current || !audio.paused) return;
+      audio
+        .play()
+        .then(() => {
+          setIsMusicPlaying(true);
+        })
+        .catch(() => {
+          setIsMusicPlaying(false);
+        });
+    };
+
+    // Intento inmediato al entrar
+    tryAutoplay();
+
+    // Si el navegador bloqueó el inicio automático, arranca al primer toque/clic/tecla en la página
+    const unlockOnFirstGesture = (e) => {
+      if (e.target?.closest?.(".music-toggle-btn")) return;
+      tryAutoplay();
+    };
+
+    window.addEventListener("click", unlockOnFirstGesture);
+    window.addEventListener("touchstart", unlockOnFirstGesture);
+    window.addEventListener("keydown", unlockOnFirstGesture);
+
+    return () => {
+      window.removeEventListener("click", unlockOnFirstGesture);
+      window.removeEventListener("touchstart", unlockOnFirstGesture);
+      window.removeEventListener("keydown", unlockOnFirstGesture);
+    };
+  }, []);
+
+  const handleToggleMusic = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (!audio.paused) {
+      userMutedRef.current = true;
+      audio.pause();
+      setIsMusicMuted(true);
+      setIsMusicPlaying(false);
+    } else {
+      userMutedRef.current = false;
+      setIsMusicMuted(false);
+      audio
+        .play()
+        .then(() => {
+          setIsMusicPlaying(true);
+        })
+        .catch((err) => {
+          console.error("No se pudo reproducir /music/Michael Ortega - Te Amo (la Canción Más Bonita Del Mundo).mp3", err);
+          setIsMusicPlaying(false);
+        });
+    }
+  };
+
+  const pageFlipAudioRef = useRef(null);
+
+  useEffect(() => {
+    const sfx = new Audio("/music/sfx/pasa-pagina.mp3");
+    sfx.volume = 0.35;
+    sfx.preload = "auto";
+    sfx.load();
+    pageFlipAudioRef.current = sfx;
+
+    return () => {
+      sfx.pause();
+      pageFlipAudioRef.current = null;
+    };
+  }, []);
+
+  const playPageFlipSfx = () => {
+    const baseSfx = pageFlipAudioRef.current;
+    if (!baseSfx) return;
+
+    // Clonar permite que suene instantáneamente incluso si pasas páginas rápido
+    const instance = baseSfx.cloneNode();
+    instance.volume = 0.35;
+    instance.play().catch((err) => {
+      console.warn("No se pudo reproducir /music/sfx/pasa-pagina.mp3:", err);
+    });
+  };
   return (
     <div className="app-shell">
+      <audio
+  ref={audioRef}
+  src={encodeURI("/music/Michael Ortega - Te Amo (la Canción Más Bonita Del Mundo).mp3")}
+  loop
+  preload="auto"
+  onPlay={() => setIsMusicPlaying(true)}
+  onPause={() => setIsMusicPlaying(false)}
+/>
       {showIntro && (
         <div className="intro-splash" aria-hidden="true">
           <div className="intro-heart-pulse">
@@ -260,12 +373,31 @@ export default function App() {
         />
       )}
       <header className="topbar">
+        
         <div className="brand">
           <div className="brand-title">{ANNIVERSARY_DATA.brandTitle}</div>
           <div className="brand-sub">{ANNIVERSARY_DATA.brandDate}</div>
         </div>
 
         <nav className="nav-group">
+          <button
+          type="button"
+          className={`nav-btn music-toggle-btn ${!isMusicMuted && isMusicPlaying ? "is-playing" : "is-muted"}`}
+          onClick={handleToggleMusic}
+          aria-pressed={isMusicMuted}
+          title={isMusicMuted ? "Activar música" : "Silenciar música"}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.35rem",
+          }}
+        >
+          <BookIcon
+            name={isMusicMuted || !isMusicPlaying ? "volume-off" : "volume-on"}
+            size={13}
+          />
+          <span>{isMusicMuted ? "SILENCIADO" : "MÚSICA"}</span>
+        </button>
           <button
             className={`nav-btn ${step === 0 ? "active" : ""}`}
             onClick={() => goTo(0, 0)}
@@ -287,6 +419,7 @@ export default function App() {
           >
             EPÍLOGO
           </button>
+          
         </nav>
 
       </header>
@@ -491,7 +624,7 @@ export default function App() {
                         key={mem.id}
                         className={`polaroid-card ${
                           mem.id === activeMemory.id ? "selected" : ""
-                        }`}
+                        } ${clickedPolaroidId === mem.id ? "is-tapped" : ""}`}
                         onClick={() => handleSelectMemory(mem.id)}
                       >
                         <img

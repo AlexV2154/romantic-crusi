@@ -48,7 +48,6 @@ export function BookIcon({ name, className = "", size = 14 }) {
           <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
         </svg>
       );
-      
 
     case "chevron-left":
       return (
@@ -147,7 +146,23 @@ export function BookIcon({ name, className = "", size = 14 }) {
           <polygon points="22 2 15 22 11 13 2 9 22 2" />
         </svg>
       );
+    case "volume-on":
+      return (
+        <svg {...props}>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+      );
 
+    case "volume-off":
+      return (
+        <svg {...props}>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      );
     default:
       return null;
   }

@@ -177,13 +177,6 @@ body {
   transform-style: preserve-3d;
   transition: transform 0.95s cubic-bezier(0.645, 0.045, 0.355, 1);
   pointer-events: none;
-  backface-visibility: hidden;
-}
-
-.sheet.is-active-left,
-.sheet.is-active-right,
-.sheet.is-turning {
-  pointer-events: auto;
 }
 
 .sheet.is-active-left .face.back,
@@ -599,11 +592,6 @@ body {
     transform: none;
   }
 
-  .sheet {
-    left: 0;
-    width: 100%;
-  }
-
   .cover-title {
     font-size: 1.75rem;
   }
@@ -885,6 +873,11 @@ body {
 .polaroid-card.selected {
   border-color: #9b233f;
   box-shadow: 0 10px 22px rgba(155, 35, 63, 0.22);
+}
+
+.polaroid-card.is-tapped {
+  transform: scale(0.97) rotate(-1deg);
+  transition: transform 0.16s ease;
 }
 
 .polaroid-img {
@@ -1509,7 +1502,6 @@ body {
   flex-direction: column;
   align-items: center;
   position: relative;
-  transform-style: preserve-3d;
   animation: floatBook 5.2s ease-in-out infinite;
   will-change: transform;
 }
@@ -1633,4 +1625,17 @@ body {
   .intro-splash {
     display: none;
   }
+}
+
+.music-toggle-btn {
+  border: 1px solid rgba(231, 192, 107, 0.28);
+  color: var(--gold);
+}
+
+.music-toggle-btn.is-playing {
+  background: rgba(231, 192, 107, 0.12);
+}
+
+.music-toggle-btn.is-muted {
+  opacity: 0.7;
 }
