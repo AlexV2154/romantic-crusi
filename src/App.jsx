@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { ANNIVERSARY_DATA } from "./data/anniversaryData";
 import { BookIcon } from "./components/BookIcon";
+import { MemoriesGalleryModal } from "./components/MemoriesGalleryModal";
 import "./styles/book.css";
 
 const TOTAL_SHEETS = 4;
@@ -23,6 +24,30 @@ export default function App() {
   const [isFlippingNote, setIsFlippingNote] = useState(false);
   const [isPlayingSong, setIsPlayingSong] = useState(false);
 
+  const STORAGE_KEY = "anniversary_memories_v1";
+
+  const [memories, setMemories] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // Ignora errores de almacenamiento
+    }
+    return ANNIVERSARY_DATA.memories;
+  });
+
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+    } catch {
+      // Ignora si el almacenamiento está lleno
+    }
+  }, [memories]);
   // Estado Medidor de Amor (Cap. III)
   const [loveClicks, setLoveClicks] = useState(0);
   const [heartBump, setHeartBump] = useState(false);
@@ -31,14 +56,8 @@ export default function App() {
   const [voucherIndex, setVoucherIndex] = useState(0);
   const [voucherCodeNum, setVoucherCodeNum] = useState(2712);
   const [isSpinningVoucher, setIsSpinningVoucher] = useState(false);
-  const [unlockedVouchers, setUnlockedVouchers] = useState([
-    "Desayuno en la cama",
-    "Noche de pelis y mimos",
-  ]);
 
-  const activeMemory =
-    ANNIVERSARY_DATA.memories.find((m) => m.id === selectedId) ||
-    ANNIVERSARY_DATA.memories[0];
+  const activeMemory = memories.find((m) => m.id === selectedId) || memories[0];
 
   const currentLoveValue =
     ANNIVERSARY_DATA.loveMeter.basePercent +
@@ -51,7 +70,6 @@ export default function App() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-
 
   const [turningRange, setTurningRange] = useState(null);
 
@@ -121,9 +139,6 @@ export default function App() {
 
       setVoucherIndex(nextIdx);
       setVoucherCodeNum((n) => n + 1);
-      setUnlockedVouchers((prev) =>
-        prev.includes(shortLabel) ? prev : [shortLabel, ...prev],
-      );
       setIsSpinningVoucher(false);
     }, 260);
   };
@@ -313,7 +328,10 @@ export default function App() {
           setIsMusicPlaying(true);
         })
         .catch((err) => {
-          console.error("No se pudo reproducir /music/Michael Ortega - Te Amo (la Canción Más Bonita Del Mundo).mp3", err);
+          console.error(
+            "No se pudo reproducir /music/Michael Ortega - Te Amo (la Canción Más Bonita Del Mundo).mp3",
+            err,
+          );
           setIsMusicPlaying(false);
         });
     }
@@ -345,16 +363,35 @@ export default function App() {
       console.warn("No se pudo reproducir /music/sfx/pasa-pagina.mp3:", err);
     });
   };
+
+  const handleDeleteMemory = (idToDelete) => {
+    setMemories((prev) => {
+      const updated = prev.filter((m) => m.id !== idToDelete);
+      if (selectedId === idToDelete && updated.length > 0) {
+        setSelectedId(updated[0].id);
+      }
+      return updated;
+    });
+  };
+
+  const handleEditMemory = (updatedMem) => {
+    setMemories((prev) =>
+      prev.map((m) => (m.id === updatedMem.id ? updatedMem : m)),
+    );
+  };
+
   return (
     <div className="app-shell">
       <audio
-  ref={audioRef}
-  src={encodeURI("/music/Michael Ortega - Te Amo (la Canción Más Bonita Del Mundo).mp3")}
-  loop
-  preload="auto"
-  onPlay={() => setIsMusicPlaying(true)}
-  onPause={() => setIsMusicPlaying(false)}
-/>
+        ref={audioRef}
+        src={encodeURI(
+          "/music/Michael Ortega - Te Amo (la Canción Más Bonita Del Mundo).mp3",
+        )}
+        loop
+        preload="auto"
+        onPlay={() => setIsMusicPlaying(true)}
+        onPause={() => setIsMusicPlaying(false)}
+      />
       {showIntro && (
         <div className="intro-splash" aria-hidden="true">
           <div className="intro-heart-pulse">
@@ -362,7 +399,7 @@ export default function App() {
           </div>
         </div>
       )}
-      
+
       {!isMobile && (
         <div
           className={`cursor-light ${spot.visible ? "is-visible" : ""}`}
@@ -373,7 +410,6 @@ export default function App() {
         />
       )}
       <header className="topbar">
-        
         <div className="brand">
           <div className="brand-title">{ANNIVERSARY_DATA.brandTitle}</div>
           <div className="brand-sub">{ANNIVERSARY_DATA.brandDate}</div>
@@ -381,23 +417,25 @@ export default function App() {
 
         <nav className="nav-group">
           <button
-          type="button"
-          className={`nav-btn music-toggle-btn ${!isMusicMuted && isMusicPlaying ? "is-playing" : "is-muted"}`}
-          onClick={handleToggleMusic}
-          aria-pressed={isMusicMuted}
-          title={isMusicMuted ? "Activar música" : "Silenciar música"}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.35rem",
-          }}
-        >
-          <BookIcon
-            name={isMusicMuted || !isMusicPlaying ? "volume-off" : "volume-on"}
-            size={13}
-          />
-          <span>{isMusicMuted ? "SILENCIADO" : "MÚSICA"}</span>
-        </button>
+            type="button"
+            className={`nav-btn music-toggle-btn ${!isMusicMuted && isMusicPlaying ? "is-playing" : "is-muted"}`}
+            onClick={handleToggleMusic}
+            aria-pressed={isMusicMuted}
+            title={isMusicMuted ? "Activar música" : "Silenciar música"}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.35rem",
+            }}
+          >
+            <BookIcon
+              name={
+                isMusicMuted || !isMusicPlaying ? "volume-off" : "volume-on"
+              }
+              size={13}
+            />
+            <span>{isMusicMuted ? "SILENCIADO" : "MÚSICA"}</span>
+          </button>
           <button
             className={`nav-btn ${step === 0 ? "active" : ""}`}
             onClick={() => goTo(0, 0)}
@@ -419,14 +457,10 @@ export default function App() {
           >
             EPÍLOGO
           </button>
-          
         </nav>
-
       </header>
 
-      <main
-        className="stage"
-      >
+      <main className="stage">
         <div className={`book-wrapper ${step === 0 ? "is-closed" : ""}`}>
           <div
             className="tilt-layer"
@@ -619,7 +653,7 @@ export default function App() {
                   </div>
 
                   <div className="polaroid-grid">
-                    {ANNIVERSARY_DATA.memories.map((mem) => (
+                    {memories.slice(0, 4).map((mem) => (
                       <button
                         key={mem.id}
                         className={`polaroid-card ${
@@ -638,6 +672,15 @@ export default function App() {
                     ))}
                   </div>
 
+                  <button
+                    type="button"
+                    className="more-memories-btn"
+                    onClick={() => setIsGalleryOpen(true)}
+                  >
+                    <BookIcon name="sparkle" size={12} /> Ver más de nuestros
+                    recuerdos juntos
+                  </button>
+
                   <div className="inner-footer">
                     <span
                       style={{
@@ -650,7 +693,7 @@ export default function App() {
                     >
                       Pulsa cualquier fotografía para leer su reverso
                     </span>
-                    <span>03 / 28</span>
+                    <span>3</span>
                   </div>
                 </div>
               </section>
@@ -680,7 +723,6 @@ export default function App() {
                       <small>NOTA MANUSCRITA</small>
                     </div>
                     <p className="note-body">{activeMemory.note}</p>
-                    <p className="note-sign">{activeMemory.signature}</p>
                   </div>
 
                   <div>
@@ -718,13 +760,10 @@ export default function App() {
                         gap: "0.35rem",
                       }}
                       onClick={() => {
-                        const idx = ANNIVERSARY_DATA.memories.findIndex(
+                        const idx = memories.findIndex(
                           (m) => m.id === activeMemory.id,
                         );
-                        const nextMem =
-                          ANNIVERSARY_DATA.memories[
-                            (idx + 1) % ANNIVERSARY_DATA.memories.length
-                          ];
+                        const nextMem = memories[(idx + 1) % memories.length];
                         handleSelectMemory(nextMem.id);
                       }}
                     >
@@ -873,35 +912,6 @@ export default function App() {
                     <p className="voucher-subnote">
                       Tiradas ilimitadas · Garantía de mimos infinitos
                     </p>
-
-                    <div className="voucher-history">
-                      <div
-                        className="voucher-history-title"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "0.3rem",
-                        }}
-                      >
-                        <BookIcon name="list" size={11} /> HISTORIAL DE VALES
-                        DESBLOQUEADOS:
-                      </div>
-                      <div className="voucher-history-list">
-                        {unlockedVouchers.map((item, i) => (
-                          <span
-                            key={`${item}-${i}`}
-                            className="voucher-chip"
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "0.25rem",
-                            }}
-                          >
-                            <BookIcon name="ticket" size={10} /> {item}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
                   </div>
 
                   <div className="dark-footer">
@@ -949,7 +959,8 @@ export default function App() {
                         gap: "0.35rem",
                       }}
                     >
-                      <BookIcon name="book-closed" size={12} /> CERRAR NUESTRO LIBRO
+                      <BookIcon name="book-closed" size={12} /> CERRAR NUESTRO
+                      LIBRO
                     </button>
                     <span>PÁGINA 7</span>
                   </div>
@@ -1090,6 +1101,16 @@ export default function App() {
           SIGUIENTE <BookIcon name="arrow-right" size={12} />
         </button>
       </footer>
+      <MemoriesGalleryModal
+        isOpen={isGalleryOpen}
+        onClose={() => setIsGalleryOpen(false)}
+        memories={memories}
+        selectedId={activeMemory?.id}
+        onSelectMemory={(id) => handleSelectMemory(id)}
+        onAddMemory={(newMem) => setMemories((prev) => [newMem, ...prev])}
+        onEditMemory={handleEditMemory}
+        onDeleteMemory={handleDeleteMemory}
+      />
     </div>
   );
 }
