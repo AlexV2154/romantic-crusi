@@ -48,6 +48,7 @@ export default function App() {
       // Ignora si el almacenamiento está lleno
     }
   }, [memories]);
+
   // Estado Medidor de Amor (Cap. III)
   const [loveClicks, setLoveClicks] = useState(0);
   const [heartBump, setHeartBump] = useState(false);
@@ -92,7 +93,6 @@ export default function App() {
         pastHalfway: false,
       });
 
-      // A mitad del giro (475ms = 90°), invertimos el apilamiento para mostrar la cara destino
       setTimeout(() => {
         setTurningRange((prev) =>
           prev ? { ...prev, pastHalfway: true } : null,
@@ -134,8 +134,6 @@ export default function App() {
       if (nextIdx === voucherIndex && list.length > 1) {
         nextIdx = (nextIdx + 1) % list.length;
       }
-      const chosen = list[nextIdx];
-      const shortLabel = chosen.split("+")[0].trim();
 
       setVoucherIndex(nextIdx);
       setVoucherCodeNum((n) => n + 1);
@@ -243,10 +241,8 @@ export default function App() {
       const revPos = turningRange.sheets.length - 1 - pos;
 
       if (turningRange.direction === "forward") {
-        // 1ª mitad: arriba la hoja de origen (pos 0); 2ª mitad: arriba la hoja de destino (revPos 0)
         return turningRange.pastHalfway ? 35 - revPos : 35 - pos;
       } else {
-        // 1ª mitad: arriba la hoja de origen (revPos 0); 2ª mitad: arriba la hoja de destino (pos 0)
         return turningRange.pastHalfway ? 35 - pos : 35 - revPos;
       }
     }
@@ -266,7 +262,7 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
-  // BOTÓN DE AUDIO
+  // BOTÓN DE AUDIO AMBIENTAL
   const [isMusicMuted, setIsMusicMuted] = useState(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const audioRef = useRef(null);
@@ -290,12 +286,10 @@ export default function App() {
         });
     };
 
-    // Intento inmediato al entrar
     tryAutoplay();
 
-    // Si el navegador bloqueó el inicio automático, arranca al primer toque/clic/tecla en la página
     const unlockOnFirstGesture = (e) => {
-      if (e.target?.closest?.(".music-toggle-btn")) return;
+      if (e.target?.closest?.(".music-toggle-btn, .play-mini")) return;
       tryAutoplay();
     };
 
@@ -356,7 +350,6 @@ export default function App() {
     const baseSfx = pageFlipAudioRef.current;
     if (!baseSfx) return;
 
-    // Clonar permite que suene instantáneamente incluso si pasas páginas rápido
     const instance = baseSfx.cloneNode();
     instance.volume = 0.35;
     instance.play().catch((err) => {
@@ -380,18 +373,113 @@ export default function App() {
     );
   };
 
+  // AUDIO DE CADA RECUERDO
+  const memoryAudioRef = useRef(null);
+  const [memoryAudioNotice, setMemoryAudioNotice] = useState("");
+  const [songCurrentTime, setSongCurrentTime] = useState(0);
+  const [songDuration, setSongDuration] = useState(0);
+
+  const formatSeconds = (sec) => {
+    if (!Number.isFinite(sec) || sec < 0) return "00:00";
+    const total = Math.floor(sec);
+    const mins = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  useEffect(() => {
+    const memAudio = memoryAudioRef.current;
+    setIsPlayingSong(false);
+    setMemoryAudioNotice("");
+    setSongCurrentTime(0);
+    setSongDuration(0);
+
+    if (!memAudio) return;
+    memAudio.pause();
+    memAudio.currentTime = 0;
+
+    if (activeMemory?.audioUrl) {
+      memAudio.src = activeMemory.audioUrl;
+      memAudio.load();
+    } else {
+      memAudio.removeAttribute("src");
+    }
+  }, [activeMemory?.id, activeMemory?.audioUrl]);
+
+  const handleToggleMemorySong = () => {
+    const memAudio = memoryAudioRef.current;
+    const bgAudio = audioRef.current;
+
+    if (!activeMemory?.audioUrl || !memAudio) {
+      setMemoryAudioNotice("Este recuerdo no tiene archivo de audio adjunto");
+      return;
+    }
+
+    setMemoryAudioNotice("");
+
+    if (!memAudio.paused) {
+      memAudio.pause();
+      setIsPlayingSong(false);
+      return;
+    }
+
+    if (bgAudio && !bgAudio.paused) {
+      bgAudio.pause();
+      setIsMusicPlaying(false);
+    }
+
+    if (!memAudio.src) {
+      memAudio.src = activeMemory.audioUrl;
+    }
+
+    memAudio
+      .play()
+      .then(() => {
+        setIsPlayingSong(true);
+      })
+      .catch(() => {
+        setIsPlayingSong(false);
+        setMemoryAudioNotice("No se pudo reproducir este archivo de audio");
+      });
+  };
+
+  const handleSeekSong = (e) => {
+    const memAudio = memoryAudioRef.current;
+    const nextTime = Number(e.target.value);
+    setSongCurrentTime(nextTime);
+    if (memAudio && Number.isFinite(nextTime)) {
+      memAudio.currentTime = nextTime;
+    }
+  };
+
+  const hasMemorySong = Boolean(activeMemory?.audioUrl);
   return (
     <div className="app-shell">
       <audio
         ref={audioRef}
-        src={encodeURI(
-          "/music/Michael Ortega - Te Amo (la Canción Más Bonita Del Mundo).mp3",
-        )}
+        src="/music/Michael Ortega - Te Amo (la Canción Más Bonita Del Mundo).mp3"
         loop
         preload="auto"
-        onPlay={() => setIsMusicPlaying(true)}
-        onPause={() => setIsMusicPlaying(false)}
       />
+      <audio
+        ref={memoryAudioRef}
+        preload="metadata"
+        onLoadedMetadata={(e) => {
+          const dur = e.currentTarget.duration;
+          if (Number.isFinite(dur) && dur > 0) {
+            setSongDuration(dur);
+          }
+        }}
+        onTimeUpdate={(e) => {
+          setSongCurrentTime(e.currentTarget.currentTime || 0);
+        }}
+        onEnded={() => {
+          setIsPlayingSong(false);
+          setSongCurrentTime(0);
+        }}
+        onPause={() => setIsPlayingSong(false)}
+      />
+
       {showIntro && (
         <div className="intro-splash" aria-hidden="true">
           <div className="intro-heart-pulse">
@@ -409,6 +497,7 @@ export default function App() {
           }}
         />
       )}
+
       <header className="topbar">
         <div className="brand">
           <div className="brand-title">{ANNIVERSARY_DATA.brandTitle}</div>
@@ -726,29 +815,77 @@ export default function App() {
                   </div>
 
                   <div>
-                    <div className="song-bar">
-                      <button
-                        className="play-mini"
-                        onClick={() => setIsPlayingSong((prev) => !prev)}
-                        title="Reproducir / Pausar"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <BookIcon
-                          name={isPlayingSong ? "pause" : "play"}
-                          size={12}
-                        />
-                      </button>
-                      <div className="song-meta">
-                        <strong>{activeMemory.songTitle}</strong>
-                        <span>
-                          {isPlayingSong ? "Reproduciendo" : "Listo"} ·{" "}
-                          {activeMemory.songTime}
-                        </span>
+                    <div className="song-player-box">
+                      <div className="song-bar">
+                        {hasMemorySong ? (
+                          <button
+                            type="button"
+                            className="play-mini"
+                            onClick={handleToggleMemorySong}
+                            title={isPlayingSong ? "Pausar" : "Reproducir"}
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <BookIcon
+                              name={isPlayingSong ? "pause" : "play"}
+                              size={12}
+                            />
+                          </button>
+                        ) : (
+                          <span
+                            className="play-mini is-empty"
+                            aria-hidden="true"
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <BookIcon name="no-music" size={12} />
+                          </span>
+                        )}
+
+                        <div className="song-meta">
+                          {hasMemorySong ? (
+                            <>
+                              <strong>
+                                {activeMemory.songTitle || "NUESTRA CANCIÓN"}
+                              </strong>
+                              <span>
+                                {memoryAudioNotice ||
+                                  `${isPlayingSong ? "Reproduciendo" : "Listo"} · ${formatSeconds(songCurrentTime)} / ${songDuration > 0 ? formatSeconds(songDuration) : activeMemory.songTime || "02:30"}`}
+                              </span>
+                            </>
+                          ) : (
+                            <strong className="no-music-label">
+                              No hay musica disponible
+                            </strong>
+                          )}
+                        </div>
                       </div>
+
+                      {hasMemorySong && (
+                        <div className="song-scrubber">
+                          <input
+                            type="range"
+                            className="song-range"
+                            min={0}
+                            max={songDuration > 0 ? songDuration : 100}
+                            step={0.1}
+                            value={
+                              songDuration > 0
+                                ? Math.min(songCurrentTime, songDuration)
+                                : 0
+                            }
+                            disabled={!songDuration}
+                            onChange={handleSeekSong}
+                            aria-label="Control de tiempo de la canción"
+                          />
+                        </div>
+                      )}
                     </div>
 
                     <button
@@ -1101,6 +1238,7 @@ export default function App() {
           SIGUIENTE <BookIcon name="arrow-right" size={12} />
         </button>
       </footer>
+
       <MemoriesGalleryModal
         isOpen={isGalleryOpen}
         onClose={() => setIsGalleryOpen(false)}

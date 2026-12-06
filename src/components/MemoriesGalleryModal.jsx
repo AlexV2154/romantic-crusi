@@ -126,15 +126,36 @@ export function MemoriesGalleryModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const objectUrl = URL.createObjectURL(file);
     const cleanName = file.name.replace(/\.[^/.]+$/, "").trim();
+    const reader = new FileReader();
 
-    setForm((prev) => ({
-      ...prev,
-      audioUrl: objectUrl,
-      songTitle: cleanName,
-    }));
-    setErrorMsg("");
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const tempAudio = new Audio(dataUrl);
+
+      tempAudio.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(tempAudio.duration) && tempAudio.duration > 0) {
+          const mins = Math.floor(tempAudio.duration / 60);
+          const secs = Math.floor(tempAudio.duration % 60);
+          const formattedTime = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+          setForm((prev) => ({
+            ...prev,
+            audioUrl: dataUrl,
+            songTitle: cleanName,
+            songTime: formattedTime,
+          }));
+        }
+      });
+
+      setForm((prev) => ({
+        ...prev,
+        audioUrl: dataUrl,
+        songTitle: cleanName,
+      }));
+      setErrorMsg("");
+    };
+
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = (e) => {
@@ -204,7 +225,8 @@ export function MemoriesGalleryModal({
         <header className="gallery-top">
           <div>
             <span className="gallery-kicker">
-              <BookIcon name="sparkle" size={12} /> SALA DE EXPOSICIÓN · NUESTRA HISTORIA
+              <BookIcon name="sparkle" size={12} /> SALA DE EXPOSICIÓN · NUESTRA
+              HISTORIA
             </span>
             <h2 className="gallery-title">Galería de Recuerdos</h2>
           </div>
@@ -336,7 +358,9 @@ export function MemoriesGalleryModal({
                   <BookIcon name="play" size={12} />
                   <div>
                     <strong>{activeItem.songTitle}</strong>
-                    {activeItem.songTime && <small>{activeItem.songTime}</small>}
+                    {activeItem.songTime && (
+                      <small>{activeItem.songTime}</small>
+                    )}
                   </div>
                 </div>
               )}
@@ -354,7 +378,9 @@ export function MemoriesGalleryModal({
               <div className="memory-modal-header">
                 <div>
                   <span className="gallery-kicker">
-                    {editingId ? "ACTUALIZAR PIEZA" : "NUEVA PIEZA EN EL ARCHIVO"}
+                    {editingId
+                      ? "ACTUALIZAR PIEZA"
+                      : "NUEVA PIEZA EN EL ARCHIVO"}
                   </span>
                   <h3>{editingId ? "Editar Recuerdo" : "Añadir Recuerdo"}</h3>
                 </div>
@@ -392,14 +418,17 @@ export function MemoriesGalleryModal({
                       setForm((prev) => ({
                         ...prev,
                         dateValue: e.target.value,
-                        legacyDateLabel: e.target.value ? "" : prev.legacyDateLabel,
+                        legacyDateLabel: e.target.value
+                          ? ""
+                          : prev.legacyDateLabel,
                       }));
                       if (errorMsg) setErrorMsg("");
                     }}
                   />
                   {!form.dateValue && form.legacyDateLabel && (
                     <small className="legacy-date-hint">
-                      Actual: {form.legacyDateLabel} (elige fecha para cambiarla)
+                      Actual: {form.legacyDateLabel} (elige fecha para
+                      cambiarla)
                     </small>
                   )}
                 </label>

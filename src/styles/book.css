@@ -14,15 +14,19 @@
   --book-h: 585px;
 }
 
-*{
-    box-sizing: border-box;
+* {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
 body {
   min-height: 100vh;
-  background: radial-gradient(circle at 50% 42%, #2e1118 0%, var(--bg-deep) 72%);
+  background: radial-gradient(
+    circle at 50% 42%,
+    #2e1118 0%,
+    var(--bg-deep) 72%
+  );
   color: var(--ink-light);
   font-family: "Plus Jakarta Sans", sans-serif;
   overflow-x: hidden;
@@ -222,8 +226,6 @@ body {
   cursor: pointer;
 }
 
-
-
 .book-wrapper:hover .face::after {
   opacity: 1;
 }
@@ -242,7 +244,9 @@ body {
       #250d13 94%,
       #4a1925 100%
     );
-  background-size: 14px 14px, 100% 100%;
+  background-size:
+    14px 14px,
+    100% 100%;
   border-top: 2px solid #5c202e;
   border-bottom: 5px solid #6b2133;
   border-left: 3px solid #481823;
@@ -253,8 +257,7 @@ body {
     5px 2px 0 #d8cfc4,
     7px 3px 0 #b8ada0,
     9px 4px 0 #efe7dc,
-    /* Sombra realista sobre la mesa */
-    0 30px 65px rgba(0, 0, 0, 0.88),
+    /* Sombra realista sobre la mesa */ 0 30px 65px rgba(0, 0, 0, 0.88),
     inset 0 0 30px rgba(0, 0, 0, 0.5);
   align-items: center;
   justify-content: center;
@@ -289,7 +292,14 @@ body {
   z-index: 40;
 }
 
-.app-shell:has(button:hover, a:hover, input:hover, .toc-card:hover, .polaroid-card:hover) .cursor-light {
+.app-shell:has(
+    button:hover,
+    a:hover,
+    input:hover,
+    .toc-card:hover,
+    .polaroid-card:hover
+  )
+  .cursor-light {
   opacity: 0.22;
 }
 
@@ -319,10 +329,26 @@ body {
   border-color: var(--gold);
   border-style: solid;
 }
-.corner.tl { top: 7px; left: 7px; border-width: 2px 0 0 2px; }
-.corner.tr { top: 7px; right: 7px; border-width: 2px 2px 0 0; }
-.corner.bl { bottom: 7px; left: 7px; border-width: 0 0 2px 2px; }
-.corner.br { bottom: 7px; right: 7px; border-width: 0 2px 2px 0; }
+.corner.tl {
+  top: 7px;
+  left: 7px;
+  border-width: 2px 0 0 2px;
+}
+.corner.tr {
+  top: 7px;
+  right: 7px;
+  border-width: 2px 2px 0 0;
+}
+.corner.bl {
+  bottom: 7px;
+  left: 7px;
+  border-width: 0 0 2px 2px;
+}
+.corner.br {
+  bottom: 7px;
+  right: 7px;
+  border-width: 0 2px 2px 0;
+}
 
 .cover-pill {
   font-size: 0.58rem;
@@ -385,8 +411,13 @@ body {
 }
 
 @keyframes pulseHeart {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.14); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
 }
 
 .cover-title {
@@ -456,7 +487,9 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 0.55rem;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
 }
 
 .outside-cta.hidden {
@@ -482,7 +515,9 @@ body {
   align-items: center;
   gap: 0.65rem;
   box-shadow: 0 12px 28px rgba(126, 28, 51, 0.55);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 
 .btn-open-hero:hover {
@@ -500,13 +535,25 @@ body {
 
 /* ================= PAPELES INTERIORES ================= */
 .paper-light {
-  background: linear-gradient(to right, #efe6db 0%, var(--cream) 10%, var(--cream) 92%, #ece2d6 100%);
+  background: linear-gradient(
+    to right,
+    #efe6db 0%,
+    var(--cream) 10%,
+    var(--cream) 92%,
+    #ece2d6 100%
+  );
   color: var(--ink-dark);
   box-shadow: inset 0 0 28px rgba(44, 20, 25, 0.08);
 }
 
 .paper-blush {
-  background: linear-gradient(to right, #ecd3d9 0%, var(--blush) 10%, var(--blush) 92%, #e6cbd2 100%);
+  background: linear-gradient(
+    to right,
+    #ecd3d9 0%,
+    var(--blush) 10%,
+    var(--blush) 92%,
+    #e6cbd2 100%
+  );
   color: var(--ink-dark);
 }
 
@@ -770,7 +817,10 @@ body {
   padding: 0.52rem 0.75rem;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .toc-card:hover {
@@ -839,7 +889,9 @@ body {
   font-weight: 700;
   letter-spacing: 0.1em;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .pill-btn:hover {
@@ -863,7 +915,10 @@ body {
   border: 2px solid transparent;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .polaroid-card:hover {
@@ -908,7 +963,9 @@ body {
   border-radius: 12px;
   padding: 1.15rem 1.2rem;
   box-shadow: 0 10px 24px rgba(44, 20, 25, 0.06);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
 }
 
 .note-sheet.flip-anim {
@@ -1052,7 +1109,9 @@ body {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.2s ease;
 }
 
 .heart-box-btn:hover {
@@ -1120,7 +1179,9 @@ body {
   width: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #b86a38 0%, #9b233f 55%, #f4be52 100%);
-  transition: width 0.35s ease, filter 0.3s ease;
+  transition:
+    width 0.35s ease,
+    filter 0.3s ease;
 }
 
 .meter-ticks {
@@ -1147,7 +1208,9 @@ body {
   letter-spacing: 0.14em;
   cursor: pointer;
   margin-top: 0.25rem;
-  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
 }
 
 .btn-add-love:hover {
@@ -1163,7 +1226,9 @@ body {
   padding: 1rem 1.1rem;
   text-align: center;
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-  transition: transform 0.3s ease, opacity 0.25s ease;
+  transition:
+    transform 0.3s ease,
+    opacity 0.25s ease;
 }
 
 .voucher-card.spinning {
@@ -1228,7 +1293,9 @@ body {
   letter-spacing: 0.14em;
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(227, 192, 107, 0.25);
-  transition: transform 0.15s ease, filter 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    filter 0.2s ease;
 }
 
 .btn-gold-voucher:hover {
@@ -1478,7 +1545,8 @@ body {
 
 /* ================= EFECTO FLOTANTE REALISTA ================= */
 @keyframes floatBook {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px) rotateZ(0deg);
   }
   50% {
@@ -1487,7 +1555,8 @@ body {
 }
 
 @keyframes floatShadow {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
     opacity: 0.72;
   }
@@ -1516,7 +1585,11 @@ body {
   height: 22px;
   margin-top: 1.15rem;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 72%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0) 72%
+  );
   filter: blur(8px);
   pointer-events: none;
   animation: floatShadow 5.2s ease-in-out infinite;
@@ -1530,7 +1603,8 @@ body {
 }
 
 /* No opacar los botones cuando el mouse pasa por encima de ellos */
-.book-wrapper:has(.face button:hover, .face a:hover, .face input:hover) .face::after {
+.book-wrapper:has(.face button:hover, .face a:hover, .face input:hover)
+  .face::after {
   opacity: 0.18;
 }
 
@@ -1559,8 +1633,6 @@ body {
 }
 
 /* Portada con canto/grosor más pronunciado */
-
-
 
 @media (prefers-reduced-motion: reduce) {
   .tilt-layer {
@@ -1772,7 +1844,9 @@ body {
   border: 2px solid transparent;
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  transition: transform 0.22s ease, border-color 0.22s ease;
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease;
 }
 
 .gallery-frame-card:hover {
@@ -2193,7 +2267,10 @@ body {
   place-items: center;
   cursor: pointer;
   backdrop-filter: blur(4px);
-  transition: background 0.2s ease, transform 0.15s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease,
+    color 0.2s ease;
 }
 
 .gallery-edit-btn:hover {
@@ -2206,4 +2283,48 @@ body {
   font-size: 0.65rem;
   color: var(--gold);
   margin-top: 0.15rem;
+}
+
+.song-player-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+}
+
+.song-player-box .song-bar {
+  margin-bottom: 0;
+}
+
+.song-scrubber {
+  display: flex;
+  align-items: center;
+  padding: 0 0.1rem;
+}
+
+.song-range {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  accent-color: #7e1c33;
+  cursor: pointer;
+}
+
+.song-range:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.play-mini.is-empty {
+  background: rgba(126, 28, 51, 0.12);
+  color: #7a5960;
+  cursor: default;
+  pointer-events: none;
+}
+
+.song-meta .no-music-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #7a5960;
+  text-transform: none;
 }

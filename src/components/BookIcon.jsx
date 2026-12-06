@@ -163,6 +163,24 @@ export function BookIcon({ name, className = "", size = 14 }) {
           <line x1="17" y1="9" x2="23" y2="15" />
         </svg>
       );
+    case "no-music":
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+          <line x1="3" y1="3" x2="21" y2="21" />
+        </svg>
+      );
     default:
       return null;
   }
