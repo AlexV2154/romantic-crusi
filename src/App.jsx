@@ -53,9 +53,24 @@ export default function App() {
   }, []);
 
   const [turningRange, setTurningRange] = useState(null);
-
+const [isBookClosed, setIsBookClosed] = useState(step === 0);
+  const closeTimeoutRef = useRef(null);
+  
   const goTo = (nextStep, side = 0) => {
     const clamped = Math.max(0, Math.min(TOTAL_SHEETS, nextStep));
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+
+    if (clamped === 0 && step > 0) {
+      // Deja que las hojas giren y se plieguen antes de ocultar interiores y centrar
+      closeTimeoutRef.current = setTimeout(() => {
+        setIsBookClosed(true);
+      }, 650);
+    } else {
+      setIsBookClosed(clamped === 0);
+    }
     if (clamped !== step) {
       playPageFlipSfx();
       const start = Math.min(step, clamped);
@@ -179,8 +194,8 @@ export default function App() {
       const clampedTiltY = Math.max(-1, Math.min(1, normY));
 
       setTilt({
-        x: (-clampedTiltY * 4.2).toFixed(2),
-        y: (clampedTiltX * 5).toFixed(2),
+        x: (-clampedTiltY * 1.8).toFixed(2),
+        y: (clampedTiltX * 2.2).toFixed(2),
       });
 
       setSpot({
@@ -210,6 +225,9 @@ export default function App() {
     if (!turningRange) return false;
     const { from, to } = turningRange;
     if (Math.abs(to - from) <= 1) return false;
+
+    // Nunca ocultar la portada (hoja 0) cuando cerramos el libro hacia step 0
+    if (to === 0 && sheetIndex === 0) return false;
 
     const visibleSheets = new Set([from - 1, from, to - 1, to]);
     return !visibleSheets.has(sheetIndex);
@@ -558,7 +576,7 @@ export default function App() {
       </header>
 
       <main className="stage">
-        <div className={`book-wrapper ${step === 0 ? "is-closed" : ""}`}>
+        <div className={`book-wrapper ${isBookClosed ? "is-closed" : ""}`}>
           <div
             className="tilt-layer"
             style={{
