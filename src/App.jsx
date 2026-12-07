@@ -20,34 +20,14 @@ export default function App() {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 700);
 
   // Estado Galería Polaroid (Cap. II)
-  const [selectedId, setSelectedId] = useState(ANNIVERSARY_DATA.memories[1].id);
+  const [selectedId, setSelectedId] = useState(
+    ANNIVERSARY_DATA.memories[0]?.id || "",
+  );
   const [isFlippingNote, setIsFlippingNote] = useState(false);
   const [isPlayingSong, setIsPlayingSong] = useState(false);
 
-  const STORAGE_KEY = "anniversary_memories_v1";
-
-  const [memories, setMemories] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // Ignora errores de almacenamiento
-    }
-    return ANNIVERSARY_DATA.memories;
-  });
-
+  const [memories] = useState(ANNIVERSARY_DATA.memories);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
-    } catch {
-      // Ignora si el almacenamiento está lleno
-    }
-  }, [memories]);
 
   // Estado Medidor de Amor (Cap. III)
   const [loveClicks, setLoveClicks] = useState(0);
@@ -289,7 +269,13 @@ export default function App() {
     tryAutoplay();
 
     const unlockOnFirstGesture = (e) => {
-      if (e.target?.closest?.(".music-toggle-btn, .play-mini")) return;
+      if (
+        e.target?.closest?.(
+          ".music-toggle-btn, .play-mini, .song-player-box, .song-range, .spotlight-player-box, .gallery-mini-play",
+        )
+      ) {
+        return;
+      }
       tryAutoplay();
     };
 
@@ -314,6 +300,12 @@ export default function App() {
       setIsMusicMuted(true);
       setIsMusicPlaying(false);
     } else {
+      const memAudio = memoryAudioRef.current;
+      if (memAudio && !memAudio.paused) {
+        memAudio.pause();
+        setIsPlayingSong(false);
+      }
+
       userMutedRef.current = false;
       setIsMusicMuted(false);
       audio
@@ -357,22 +349,6 @@ export default function App() {
     });
   };
 
-  const handleDeleteMemory = (idToDelete) => {
-    setMemories((prev) => {
-      const updated = prev.filter((m) => m.id !== idToDelete);
-      if (selectedId === idToDelete && updated.length > 0) {
-        setSelectedId(updated[0].id);
-      }
-      return updated;
-    });
-  };
-
-  const handleEditMemory = (updatedMem) => {
-    setMemories((prev) =>
-      prev.map((m) => (m.id === updatedMem.id ? updatedMem : m)),
-    );
-  };
-
   // AUDIO DE CADA RECUERDO
   const memoryAudioRef = useRef(null);
   const [memoryAudioNotice, setMemoryAudioNotice] = useState("");
@@ -386,25 +362,6 @@ export default function App() {
     const secs = total % 60;
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
-
-  useEffect(() => {
-    const memAudio = memoryAudioRef.current;
-    setIsPlayingSong(false);
-    setMemoryAudioNotice("");
-    setSongCurrentTime(0);
-    setSongDuration(0);
-
-    if (!memAudio) return;
-    memAudio.pause();
-    memAudio.currentTime = 0;
-
-    if (activeMemory?.audioUrl) {
-      memAudio.src = activeMemory.audioUrl;
-      memAudio.load();
-    } else {
-      memAudio.removeAttribute("src");
-    }
-  }, [activeMemory?.id, activeMemory?.audioUrl]);
 
   const handleToggleMemorySong = () => {
     const memAudio = memoryAudioRef.current;
@@ -424,7 +381,9 @@ export default function App() {
     }
 
     if (bgAudio && !bgAudio.paused) {
+      userMutedRef.current = true;
       bgAudio.pause();
+      setIsMusicMuted(true);
       setIsMusicPlaying(false);
     }
 
@@ -453,6 +412,55 @@ export default function App() {
   };
 
   const hasMemorySong = Boolean(activeMemory?.audioUrl);
+
+  const pendingPlayIdRef = useRef(null);
+
+  useEffect(() => {
+    const memAudio = memoryAudioRef.current;
+    const shouldAutoPlay = pendingPlayIdRef.current === activeMemory?.id;
+    pendingPlayIdRef.current = null;
+
+    setIsPlayingSong(false);
+    setMemoryAudioNotice("");
+    setSongCurrentTime(0);
+    setSongDuration(0);
+
+    if (!memAudio) return;
+    memAudio.pause();
+    memAudio.currentTime = 0;
+
+    if (activeMemory?.audioUrl) {
+      memAudio.src = activeMemory.audioUrl;
+      memAudio.load();
+
+      if (shouldAutoPlay) {
+        const bgAudio = audioRef.current;
+        if (bgAudio && !bgAudio.paused) {
+          userMutedRef.current = true;
+          bgAudio.pause();
+          setIsMusicMuted(true);
+          setIsMusicPlaying(false);
+        }
+        memAudio
+          .play()
+          .then(() => setIsPlayingSong(true))
+          .catch(() => setIsPlayingSong(false));
+      }
+    } else {
+      memAudio.removeAttribute("src");
+    }
+  }, [activeMemory?.id, activeMemory?.audioUrl]);
+
+  const handlePlaySpecificMemorySong = (mem) => {
+    if (!mem?.audioUrl) return;
+    if (mem.id === activeMemory?.id) {
+      handleToggleMemorySong();
+    } else {
+      pendingPlayIdRef.current = mem.id;
+      handleSelectMemory(mem.id);
+    }
+  };
+
   return (
     <div className="app-shell">
       <audio
@@ -1245,9 +1253,12 @@ export default function App() {
         memories={memories}
         selectedId={activeMemory?.id}
         onSelectMemory={(id) => handleSelectMemory(id)}
-        onAddMemory={(newMem) => setMemories((prev) => [newMem, ...prev])}
-        onEditMemory={handleEditMemory}
-        onDeleteMemory={handleDeleteMemory}
+        isPlayingSong={isPlayingSong}
+        songCurrentTime={songCurrentTime}
+        songDuration={songDuration}
+        formatSeconds={formatSeconds}
+        onPlayMemorySong={handlePlaySpecificMemorySong}
+        onSeekSong={handleSeekSong}
       />
     </div>
   );

@@ -47,53 +47,28 @@ export const ANNIVERSARY_DATA = {
   ],
   memories: [
     {
-      id: "inicio",
-      title: "Nuestro inicio",
-      dateLabel: "27 DIC 2021",
-      badge: "PRIMER ENCUENTRO",
-      momentTag: "27 DIC 2021",
-      image:
-        "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80",
-      note: "Desde el primer instante sentí que había algo distinto en tu mirada. Ese día empezó la historia más bonita que he vivido.",
-      songTitle: "NUESTRA CANCIÓN",
-      songTime: "01:42",
+      id: "inicio", // Identificador único (sin espacios ni tildes)
+      title: "Nuestro inicio", // Nombre del recuerdo
+      dateLabel: "5 AGO 2026", // Fecha corta debajo de la Polaroid
+      momentTag: "5 AGOSTO 2026", // Fecha en la esquina superior derecha del reverso
+      image: "/images/memories/crusifix_flaca_conociendose.jpeg", // Ruta sin /public
+      note: "¿Recuerdas nuestro encuentro? Cuando por fin nos conocimos, aquel día se volvió el más hermoso de mi vida. Poder vernos cara a cara fue simplemente espectacular, aunque, siendo sincero, estuve tan nervioso que no sabía qué decir ni qué hacer. Pero en cuanto tomaste mi mano, todo el temor se disipó y la claridad se volvió mi realidad.",
+      songTitle: "Sin Bandera - Entra En Mi Vida",
+      songTime: "04:08",
+      audioUrl: "/music/memories/Sin Bandera - Entra En Mi Vida (Letra).mp3",
     },
     {
       id: "risas",
       title: "Risas juntos",
-      dateLabel: "27 DIC 2021",
-      badge: "MEMORIA FAVORITA",
-      momentTag: "27 DIC 2021",
-      image:
-        "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80",
-      note: "Ese día supe que quería coleccionar todos mis diciembres contigo. Entre luces cálidas y tu risa, el tiempo se detuvo para siempre.",
-      songTitle: "NUESTRA CANCIÓN",
-      songTime: "02:18",
-    },
-    {
-      id: "aventuras",
-      title: "Aventuras",
-      dateLabel: "14 AGO 2022",
-      badge: "ESCAPADA",
-      momentTag: "14 AGO 2022",
-      image:
-        "https://images.unsplash.com/photo-1501901609772-df0848060b33?auto=format&fit=crop&w=800&q=80",
-      note: "No importa el destino ni el camino largo: a tu lado cualquier lugar se vuelve nuestro refugio favorito.",
-      songTitle: "NUESTRA CANCIÓN",
-      songTime: "03:05",
-    },
-    {
-      id: "hoy",
-      title: "Hoy: 27 de Dic",
       dateLabel: "27 DIC 2026",
-      badge: "HOY CELEBRAMOS",
-      momentTag: "27 DIC 2026",
-      image:
-        "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80",
-      note: "Brindamos por lo que hemos construido, por cada promesa cumplida y por todos los aniversarios que aún nos esperan.",
-      songTitle: "NUESTRA CANCIÓN",
-      songTime: "01:54",
+      momentTag: "27 DICIEMBRE 2026",
+      image: "/images/memories/crusi_flaca2.png",
+      note: "Nuestra primera cita fuera de una pantalla, jejeje... ¿qué tal estuvo, amor? Confiesa, ¿te gustó tanto como a mí o te dejé sin palabras? Gracias por existir y por hacerme sentir tan feliz cada día.",
+      songTitle: "Aunque no te pueda ver - Alex Ubago",
+      songTime: "04:25",
+      audioUrl: "/music/memories/Alex Ubago - Aunque No Te Pueda Ver (Letra).mp3",
     },
+    
   ],
   loveMeter: {
     overflowMessage: "«¡Mi corazón está completamente desbordado por ti!»",
