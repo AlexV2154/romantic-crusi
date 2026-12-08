@@ -113,10 +113,26 @@ export default function App() {
     setTimeout(() => setClickedPolaroidId(null), 360);
   };
 
+  const LOVE_NOTES = [
+    ANNIVERSARY_DATA.loveMeter.overflowMessage,
+    "Cada toque suma un poquito más de lo que ya siento por ti.",
+    "Ni el medidor ni el libro alcanzan para guardar tanto cariño.",
+    "Oficialmente fuera de escala: contigo siempre es más.",
+  ];
+
+  const [floatingHearts, setFloatingHearts] = useState([]);
+
   const handleAddLove = () => {
     setLoveClicks((c) => c + 1);
     setHeartBump(true);
     setTimeout(() => setHeartBump(false), 180);
+
+    const id = Date.now() + Math.random();
+    const offsetX = Math.round((Math.random() - 0.5) * 64);
+    setFloatingHearts((prev) => [...prev.slice(-8), { id, offsetX }]);
+    setTimeout(() => {
+      setFloatingHearts((prev) => prev.filter((item) => item.id !== id));
+    }, 750);
   };
 
   const handleGenerateVoucher = () => {
@@ -145,16 +161,6 @@ export default function App() {
   const handleNext = () => {
     if (!isMobile) return goTo(step + 1);
     if (step === 0) return goTo(1, 0);
-    if (step === 1 && mobileSide === 0) {
-      playPageFlipSfx();
-      return setMobileSide(1);
-    }
-    if (step === 1 && mobileSide === 1) {
-      return goTo(2, 0);
-    }
-    if (step === 2) {
-      return goTo(3, 0);
-    }
     if (mobileSide === 0) {
       playPageFlipSfx();
       return setMobileSide(1);
@@ -165,9 +171,6 @@ export default function App() {
   const handlePrev = () => {
     if (!isMobile) return goTo(step - 1);
     if (step === 0) return;
-    if (step === 2) {
-      return goTo(1, 1);
-    }
     if (mobileSide === 1) {
       playPageFlipSfx();
       return setMobileSide(0);
@@ -850,8 +853,8 @@ export default function App() {
                         className="more-memories-btn"
                         onClick={() => setIsGalleryOpen(true)}
                       >
-                        <BookIcon name="sparkle" size={12} /> Ver más de nuestros
-                        recuerdos juntos
+                        <BookIcon name="sparkle" size={12} /> Ver más de
+                        nuestros recuerdos juntos
                       </button>
 
                       <div
@@ -905,7 +908,8 @@ export default function App() {
                               {hasMemorySong ? (
                                 <>
                                   <strong>
-                                    {activeMemory.songTitle || "NUESTRA CANCIÓN"}
+                                    {activeMemory.songTitle ||
+                                      "NUESTRA CANCIÓN"}
                                   </strong>
                                   <span>
                                     {memoryAudioNotice ||
@@ -990,8 +994,8 @@ export default function App() {
                         className="more-memories-btn"
                         onClick={() => setIsGalleryOpen(true)}
                       >
-                        <BookIcon name="sparkle" size={12} /> Ver más de nuestros
-                        recuerdos juntos
+                        <BookIcon name="sparkle" size={12} /> Ver más de
+                        nuestros recuerdos juntos
                       </button>
 
                       <div className="inner-footer">
@@ -1038,12 +1042,21 @@ export default function App() {
                   <div
                     className={`note-sheet ${isFlippingNote ? "flip-anim" : ""}`}
                   >
-                    <div className="note-top">
-                      <div>
-                        <h3>{activeMemory.title}</h3>
-                        <small>ARCHIVO PRIVADO</small>
+                    <div className="note-top note-top--with-thumb">
+                      <div className="note-header-main">
+                        {activeMemory?.image && (
+                          <img
+                            src={activeMemory.image}
+                            alt={activeMemory.title}
+                            className="note-side-thumb"
+                          />
+                        )}
+                        <div className="note-title-group">
+                          <h3>{activeMemory.title}</h3>
+                          <small>ARCHIVO PRIVADO</small>
+                        </div>
                       </div>
-                      <small>NOTA MANUSCRITA</small>
+                      <small className="note-tag-right">NOTA MANUSCRITA</small>
                     </div>
                     <p className="note-body">{activeMemory.note}</p>
                   </div>
@@ -1175,7 +1188,7 @@ export default function App() {
                     <div className="meter-cap-label">DE CAPACIDAD INFINITA</div>
 
                     <div className="meter-quote-box">
-                      {ANNIVERSARY_DATA.loveMeter.overflowMessage}
+                      {LOVE_NOTES[loveClicks % LOVE_NOTES.length]}
                     </div>
 
                     <div className="meter-bar-wrap">
@@ -1469,9 +1482,7 @@ export default function App() {
         </button>
         <span className="page-status">
           {STEP_LABELS[step]}
-          {isMobile && step > 0 && step !== 2
-            ? ` (${mobileSide === 0 ? "Izq" : "Der"})`
-            : ""}
+          {isMobile && step > 0 ? ` (${mobileSide === 0 ? "Izq" : "Der"})` : ""}
         </span>
         <button
           className="action-btn"

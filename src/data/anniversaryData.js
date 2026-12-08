@@ -89,6 +89,17 @@ export const ANNIVERSARY_DATA = {
       songTitle: "Te vi venir - Sin Bandera",
       songTime: "03:13",
       audioUrl: "/public/music/memories/SIN BANDERA - Te vi venir Letra.mp3",
+    },
+    {
+      id: "fantasia",
+      title: "Mundo fantástico",
+      dateLabel: "7 AGO 2026",
+      momentTag: "7 AGOSTO 2026",
+      image: "/images/memories/crusi-roblox-fantasia.jpeg",
+      note: "Nuestro viaje a través de aquel mundo fantástico... he de decir que fue hermoso, como un sueño compartido, y sobre todo mágico por haberlo vivido a tu lado.",
+      songTitle: "Te vi venir - Sin Bandera",
+      songTime: "03:13",
+      audioUrl: "/public/music/memories/SIN BANDERA - Te vi venir Letra.mp3",
     }
     
   ],
