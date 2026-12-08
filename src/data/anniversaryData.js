@@ -68,6 +68,28 @@ export const ANNIVERSARY_DATA = {
       songTime: "04:25",
       audioUrl: "/music/memories/Alex Ubago - Aunque No Te Pueda Ver (Letra).mp3",
     },
+    {
+      id: "risas2",
+      title: "Risas juntos",
+      dateLabel: "27 DIC 2026",
+      momentTag: "27 DICIEMBRE 2026",
+      image: "/images/memories/crusi_flaca2.png",
+      note: "Nuestra primera cita fuera de una pantalla, jejeje... ¿qué tal estuvo, amor? Confiesa, ¿te gustó tanto como a mí o te dejé sin palabras? Gracias por existir y por hacerme sentir tan feliz cada día.",
+      songTitle: "Aunque no te pueda ver - Alex Ubago",
+      songTime: "04:25",
+      audioUrl: "/music/memories/Alex Ubago - Aunque No Te Pueda Ver (Letra).mp3",
+    },
+    {
+      id: "risas3",
+      title: "Risas juntos",
+      dateLabel: "27 DIC 2026",
+      momentTag: "27 DICIEMBRE 2026",
+      image: "/images/memories/crusi_flaca2.png",
+      note: "Nuestra primera cita fuera de una pantalla, jejeje... ¿qué tal estuvo, amor? Confiesa, ¿te gustó tanto como a mí o te dejé sin palabras? Gracias por existir y por hacerme sentir tan feliz cada día.",
+      songTitle: "Aunque no te pueda ver - Alex Ubago",
+      songTime: "04:25",
+      audioUrl: "/music/memories/Alex Ubago - Aunque No Te Pueda Ver (Letra).mp3",
+    }
     
   ],
   loveMeter: {

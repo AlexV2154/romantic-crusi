@@ -53,9 +53,9 @@ export default function App() {
   }, []);
 
   const [turningRange, setTurningRange] = useState(null);
-const [isBookClosed, setIsBookClosed] = useState(step === 0);
+  const [isBookClosed, setIsBookClosed] = useState(step === 0);
   const closeTimeoutRef = useRef(null);
-  
+
   const goTo = (nextStep, side = 0) => {
     const clamped = Math.max(0, Math.min(TOTAL_SHEETS, nextStep));
     if (closeTimeoutRef.current) {
@@ -71,6 +71,7 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
     } else {
       setIsBookClosed(clamped === 0);
     }
+
     if (clamped !== step) {
       playPageFlipSfx();
       const start = Math.min(step, clamped);
@@ -107,7 +108,6 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
     setIsFlippingNote(true);
     setSelectedId(id);
     setClickedPolaroidId(id);
-    if (isMobile) setMobileSide(1);
 
     setTimeout(() => setIsFlippingNote(false), 320);
     setTimeout(() => setClickedPolaroidId(null), 360);
@@ -145,6 +145,16 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
   const handleNext = () => {
     if (!isMobile) return goTo(step + 1);
     if (step === 0) return goTo(1, 0);
+    if (step === 1 && mobileSide === 0) {
+      playPageFlipSfx();
+      return setMobileSide(1);
+    }
+    if (step === 1 && mobileSide === 1) {
+      return goTo(2, 0);
+    }
+    if (step === 2) {
+      return goTo(3, 0);
+    }
     if (mobileSide === 0) {
       playPageFlipSfx();
       return setMobileSide(1);
@@ -155,6 +165,9 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
   const handlePrev = () => {
     if (!isMobile) return goTo(step - 1);
     if (step === 0) return;
+    if (step === 2) {
+      return goTo(1, 1);
+    }
     if (mobileSide === 1) {
       playPageFlipSfx();
       return setMobileSide(0);
@@ -479,6 +492,8 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
     }
   };
 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   return (
     <div className="app-shell">
       <audio
@@ -530,7 +545,7 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
           <div className="brand-sub">{ANNIVERSARY_DATA.brandDate}</div>
         </div>
 
-        <nav className="nav-group">
+        <div className="topbar-right-controls">
           <button
             type="button"
             className={`nav-btn music-toggle-btn ${!isMusicMuted && isMusicPlaying ? "is-playing" : "is-muted"}`}
@@ -551,9 +566,27 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
             />
             <span>{isMusicMuted ? "SILENCIADO" : "MÚSICA"}</span>
           </button>
+
+          <button
+            type="button"
+            className={`hamburger-btn ${isMobileMenuOpen ? "is-open" : ""}`}
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-expanded={isMobileMenuOpen}
+            aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
+
+        <nav className={`nav-group ${isMobileMenuOpen ? "is-open" : ""}`}>
           <button
             className={`nav-btn ${step === 0 ? "active" : ""}`}
-            onClick={() => goTo(0, 0)}
+            onClick={() => {
+              goTo(0, 0);
+              setIsMobileMenuOpen(false);
+            }}
           >
             PORTADA
           </button>
@@ -561,14 +594,20 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
             <button
               key={ch.num}
               className={`nav-btn ${step === ch.targetStep ? "active" : ""}`}
-              onClick={() => goTo(ch.targetStep, 0)}
+              onClick={() => {
+                goTo(ch.targetStep, 0);
+                setIsMobileMenuOpen(false);
+              }}
             >
               {ch.num} · {ch.title.split(" ")[0].toUpperCase()}
             </button>
           ))}
           <button
             className={`nav-btn ${step === 4 ? "active" : ""}`}
-            onClick={() => goTo(4, 0)}
+            onClick={() => {
+              goTo(4, 0);
+              setIsMobileMenuOpen(false);
+            }}
           >
             EPÍLOGO
           </button>
@@ -589,7 +628,11 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
 
               {/* HOJA 0: PORTADA (FRENTE) / PÁG 1 EX-LIBRIS (REVERSO) */}
               <section
-                className={`sheet ${step > 0 ? "flipped" : ""} ${step === 1 ? "is-active-left" : ""} ${step === 0 ? "is-active-right" : ""}`}
+                className={`sheet ${step > 0 ? "flipped" : ""} ${
+                  step === 1 && (!isMobile || mobileSide === 0)
+                    ? "is-active-left"
+                    : ""
+                } ${step === 0 ? "is-active-right" : ""}`}
                 style={{
                   zIndex: getSheetZIndex(0),
                   visibility: isSheetHidden(0) ? "hidden" : "visible",
@@ -672,15 +715,20 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
                   </div>
 
                   <div className="inner-footer">
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "0.3rem",
-                      }}
-                    >
-                      <BookIcon name="sparkle" size={11} /> VOLUMEN I
-                    </span>
+                    <span>+ VOLUMEN I</span>
+                    {isMobile && (
+                      <button
+                        type="button"
+                        className="mobile-mini-next-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          playPageFlipSfx();
+                          setMobileSide(1);
+                        }}
+                      >
+                        Siguiente →
+                      </button>
+                    )}
                     <span className="folio-num">1</span>
                   </div>
                 </div>
@@ -688,7 +736,15 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
 
               {/* HOJA 1: PÁG 2 ÍNDICE (FRENTE) / PÁG 3 GALERÍA POLAROID (REVERSO) */}
               <section
-                className={`sheet ${step > 1 ? "flipped" : ""} ${step === 2 ? "is-active-left" : ""} ${step === 1 ? "is-active-right" : ""}`}
+                className={`sheet ${step > 1 ? "flipped" : ""} ${
+                  step === 2 && (!isMobile || mobileSide === 0)
+                    ? "is-active-left"
+                    : ""
+                } ${
+                  step === 1 && (!isMobile || mobileSide === 1)
+                    ? "is-active-right"
+                    : ""
+                }`}
                 style={{
                   zIndex: getSheetZIndex(1),
                   visibility: isSheetHidden(1) ? "hidden" : "visible",
@@ -767,55 +823,207 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
                     <span className="folio-num">Folio 03</span>
                   </div>
 
-                  <div className="polaroid-grid">
-                    {memories.slice(0, 4).map((mem) => (
+                  {isMobile ? (
+                    <div className="mobile-chapter2-merged">
+                      <div className="polaroid-grid">
+                        {memories.slice(0, 4).map((mem) => (
+                          <button
+                            key={mem.id}
+                            className={`polaroid-card ${
+                              mem.id === activeMemory.id ? "selected" : ""
+                            } ${clickedPolaroidId === mem.id ? "is-tapped" : ""}`}
+                            onClick={() => handleSelectMemory(mem.id)}
+                          >
+                            <img
+                              src={mem.image}
+                              alt={mem.title}
+                              className="polaroid-img"
+                            />
+                            <div className="polaroid-cap">{mem.title}</div>
+                            <div className="polaroid-sub">{mem.dateLabel}</div>
+                          </button>
+                        ))}
+                      </div>
+
                       <button
-                        key={mem.id}
-                        className={`polaroid-card ${
-                          mem.id === activeMemory.id ? "selected" : ""
-                        } ${clickedPolaroidId === mem.id ? "is-tapped" : ""}`}
-                        onClick={() => handleSelectMemory(mem.id)}
+                        type="button"
+                        className="more-memories-btn"
+                        onClick={() => setIsGalleryOpen(true)}
                       >
-                        <img
-                          src={mem.image}
-                          alt={mem.title}
-                          className="polaroid-img"
-                        />
-                        <div className="polaroid-cap">{mem.title}</div>
-                        <div className="polaroid-sub">{mem.dateLabel}</div>
+                        <BookIcon name="sparkle" size={12} /> Ver más de nuestros
+                        recuerdos juntos
                       </button>
-                    ))}
-                  </div>
 
-                  <button
-                    type="button"
-                    className="more-memories-btn"
-                    onClick={() => setIsGalleryOpen(true)}
-                  >
-                    <BookIcon name="sparkle" size={12} /> Ver más de nuestros
-                    recuerdos juntos
-                  </button>
+                      <div
+                        className={`note-sheet ${isFlippingNote ? "flip-anim" : ""}`}
+                      >
+                        <div className="note-top">
+                          <div>
+                            <h3>{activeMemory.title}</h3>
+                            <small>{activeMemory.momentTag}</small>
+                          </div>
+                          <small>NOTA MANUSCRITA</small>
+                        </div>
+                        <p className="note-body">{activeMemory.note}</p>
+                      </div>
 
-                  <div className="inner-footer">
-                    <span
-                      style={{
-                        fontFamily: "'Cormorant Garamond', serif",
-                        fontStyle: "italic",
-                        fontSize: "0.85rem",
-                        textTransform: "none",
-                        letterSpacing: 0,
-                      }}
-                    >
-                      Pulsa cualquier fotografía para leer su reverso
-                    </span>
-                    <span>3</span>
-                  </div>
+                      <div>
+                        <div className="song-player-box">
+                          <div className="song-bar">
+                            {hasMemorySong ? (
+                              <button
+                                type="button"
+                                className="play-mini"
+                                onClick={handleToggleMemorySong}
+                                title={isPlayingSong ? "Pausar" : "Reproducir"}
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                }}
+                              >
+                                <BookIcon
+                                  name={isPlayingSong ? "pause" : "play"}
+                                  size={11}
+                                />
+                              </button>
+                            ) : (
+                              <span
+                                className="play-mini is-empty"
+                                aria-hidden="true"
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                }}
+                              >
+                                <BookIcon name="no-music" size={11} />
+                              </span>
+                            )}
+
+                            <div className="song-meta">
+                              {hasMemorySong ? (
+                                <>
+                                  <strong>
+                                    {activeMemory.songTitle || "NUESTRA CANCIÓN"}
+                                  </strong>
+                                  <span>
+                                    {memoryAudioNotice ||
+                                      `${isPlayingSong ? "Reproduciendo" : "Listo"} · ${formatSeconds(songCurrentTime)} / ${songDuration > 0 ? formatSeconds(songDuration) : activeMemory.songTime || "02:30"}`}
+                                  </span>
+                                </>
+                              ) : (
+                                <strong className="no-music-label">
+                                  No hay musica disponible
+                                </strong>
+                              )}
+                            </div>
+                          </div>
+
+                          {hasMemorySong && (
+                            <div className="song-scrubber">
+                              <input
+                                type="range"
+                                className="song-range"
+                                min={0}
+                                max={songDuration > 0 ? songDuration : 100}
+                                step={0.1}
+                                value={
+                                  songDuration > 0
+                                    ? Math.min(songCurrentTime, songDuration)
+                                    : 0
+                                }
+                                disabled={!songDuration}
+                                onChange={handleSeekSong}
+                                aria-label="Control de tiempo de la canción"
+                              />
+                            </div>
+                          )}
+                        </div>
+
+                        <button
+                          className="flip-back-btn"
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: "0.35rem",
+                          }}
+                          onClick={() => {
+                            const idx = memories.findIndex(
+                              (m) => m.id === activeMemory.id,
+                            );
+                            const nextMem =
+                              memories[(idx + 1) % memories.length];
+                            handleSelectMemory(nextMem.id);
+                          }}
+                        >
+                          <BookIcon name="rotate" size={11} /> CAMBIAR DE
+                          RECUERDO
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="polaroid-grid">
+                        {memories.slice(0, 4).map((mem) => (
+                          <button
+                            key={mem.id}
+                            className={`polaroid-card ${
+                              mem.id === activeMemory.id ? "selected" : ""
+                            } ${clickedPolaroidId === mem.id ? "is-tapped" : ""}`}
+                            onClick={() => handleSelectMemory(mem.id)}
+                          >
+                            <img
+                              src={mem.image}
+                              alt={mem.title}
+                              className="polaroid-img"
+                            />
+                            <div className="polaroid-cap">{mem.title}</div>
+                            <div className="polaroid-sub">{mem.dateLabel}</div>
+                          </button>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        className="more-memories-btn"
+                        onClick={() => setIsGalleryOpen(true)}
+                      >
+                        <BookIcon name="sparkle" size={12} /> Ver más de nuestros
+                        recuerdos juntos
+                      </button>
+
+                      <div className="inner-footer">
+                        <span
+                          style={{
+                            fontFamily: "'Cormorant Garamond', serif",
+                            fontStyle: "italic",
+                            fontSize: "0.85rem",
+                            textTransform: "none",
+                            letterSpacing: 0,
+                          }}
+                        >
+                          Pulsa cualquier fotografía para leer su reverso
+                        </span>
+                        <span>3</span>
+                      </div>
+                    </>
+                  )}
                 </div>
               </section>
 
               {/* HOJA 2: PÁG 4 REVERSO POLAROID (FRENTE) / PÁG 5 MEDIDOR DE AMOR (REVERSO) */}
               <section
-                className={`sheet ${step > 2 ? "flipped" : ""} ${step === 3 ? "is-active-left" : ""} ${step === 2 ? "is-active-right" : ""}`}
+                className={`sheet ${step > 2 ? "flipped" : ""} ${
+                  step === 3 && (!isMobile || mobileSide === 0)
+                    ? "is-active-left"
+                    : ""
+                } ${
+                  step === 2 && (!isMobile || mobileSide === 1)
+                    ? "is-active-right"
+                    : ""
+                }`}
                 style={{
                   zIndex: getSheetZIndex(2),
                   visibility: isSheetHidden(2) ? "hidden" : "visible",
@@ -1009,7 +1217,15 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
 
               {/* HOJA 3: PÁG 6 SORTEO (FRENTE) / PÁG 7 EPÍLOGO CARTA (REVERSO) */}
               <section
-                className={`sheet ${step > 3 ? "flipped" : ""} ${step === 4 ? "is-active-left" : ""} ${step === 3 ? "is-active-right" : ""}`}
+                className={`sheet ${step > 3 ? "flipped" : ""} ${
+                  step === 4 && (!isMobile || mobileSide === 0)
+                    ? "is-active-left"
+                    : ""
+                } ${
+                  step === 3 && (!isMobile || mobileSide === 1)
+                    ? "is-active-right"
+                    : ""
+                }`}
                 style={{
                   zIndex: getSheetZIndex(3),
                   visibility: isSheetHidden(3) ? "hidden" : "visible",
@@ -1132,7 +1348,11 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
 
               {/* HOJA 4: PÁG 8 CÁPSULA DE PROMESAS */}
               <section
-                className={`sheet ${step === 4 ? "is-active-right" : ""}`}
+                className={`sheet ${
+                  step === 4 && (!isMobile || mobileSide === 1)
+                    ? "is-active-right"
+                    : ""
+                }`}
                 style={{
                   zIndex: getSheetZIndex(4),
                   visibility: isSheetHidden(4) ? "hidden" : "visible",
@@ -1249,7 +1469,9 @@ const [isBookClosed, setIsBookClosed] = useState(step === 0);
         </button>
         <span className="page-status">
           {STEP_LABELS[step]}
-          {isMobile && step > 0 ? ` (${mobileSide === 0 ? "Izq" : "Der"})` : ""}
+          {isMobile && step > 0 && step !== 2
+            ? ` (${mobileSide === 0 ? "Izq" : "Der"})`
+            : ""}
         </span>
         <button
           className="action-btn"

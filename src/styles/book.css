@@ -20,6 +20,13 @@
   padding: 0;
 }
 
+html,
+body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
 body {
   min-height: 100vh;
   background: radial-gradient(
@@ -29,18 +36,22 @@ body {
   );
   color: var(--ink-light);
   font-family: "Plus Jakarta Sans", sans-serif;
-  overflow-x: hidden;
 }
 
 .app-shell {
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  overflow-x: clip;
 }
 
 /* ================= BARRA SUPERIOR ================= */
 .topbar {
+  width: 100%;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -102,6 +113,88 @@ body {
   font-weight: 700;
 }
 
+.topbar-right-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
+@keyframes spinFastOpen {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(220deg) scale(0.92);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes spinFastClose {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(-220deg) scale(0.92);
+  }
+  100% {
+    transform: rotate(-360deg) scale(1);
+  }
+}
+
+.hamburger-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: 34px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(231, 192, 107, 0.28);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.hamburger-btn span {
+  display: block;
+  width: 15px;
+  height: 1.5px;
+  background: var(--gold);
+  border-radius: 2px;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease;
+}
+
+.hamburger-btn.is-open {
+  background: rgba(231, 192, 107, 0.14);
+  border-color: var(--gold);
+  animation: spinFastOpen 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hamburger-btn:not(.is-open) {
+  animation: spinFastClose 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hamburger-btn.is-open span:nth-child(1) {
+  transform: translateY(5.5px) rotate(45deg);
+}
+
+.hamburger-btn.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-btn.is-open span:nth-child(3) {
+  transform: translateY(-5.5px) rotate(-45deg);
+}
+
 .curve-tools {
   display: flex;
   align-items: center;
@@ -130,13 +223,16 @@ body {
 
 /* ================= ESCENARIO 3D ================= */
 .stage {
+  width: 100%;
+  max-width: 100%;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem 1rem 1.5rem;
+  padding: 2.35rem 1rem 1.85rem;
   perspective: 2000px;
+  overflow-x: clip;
 }
 
 .book {
@@ -155,6 +251,7 @@ body {
 .book-wrapper.is-closed .tilt-layer {
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
 }
+
 /* Ocultar hojas interiores/traseras cuando está cerrado para evitar filtraciones */
 .book-wrapper.is-closed .sheet:not(.is-active-right),
 .book-wrapper.is-closed .sheet.is-active-right .face.back {
@@ -269,11 +366,9 @@ body {
     12px 8px 0 #c6b9aa,
     15px 10px 0 #e3d9cd,
     18px 12px 0 #b8aa9b,
-    /* Tapa dura trasera sobresaliendo al fondo */
-    22px 15px 0 #260d13,
+    /* Tapa dura trasera sobresaliendo al fondo */ 22px 15px 0 #260d13,
     23px 16px 0 #591e2c,
-    /* Sombra profunda de volumen */
-    0 34px 70px rgba(0, 0, 0, 0.92),
+    /* Sombra profunda de volumen */ 0 34px 70px rgba(0, 0, 0, 0.92),
     inset 0 0 30px rgba(0, 0, 0, 0.5);
   align-items: center;
   justify-content: center;
@@ -501,7 +596,7 @@ body {
 .outside-cta {
   position: relative;
   z-index: 50;
-  margin-top: 1.35rem;
+  margin-top: 1.6rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -606,6 +701,8 @@ body {
 
 /* ================= BARRA INFERIOR ================= */
 .bottombar {
+  width: 100%;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1032,13 +1129,7 @@ body {
   color: rgba(231, 192, 107, 0.72);
 }
 
-.chapter-title-dark {
-  font-family: "Cormorant Garamond", serif;
-  font-size: 1.85rem;
-  color: #f7ece6;
-  line-height: 1.08;
-  margin-top: 0.35rem;
-}
+
 
 .chapter-sub-italic {
   font-family: "Cormorant Garamond", serif;
@@ -2381,37 +2472,157 @@ body {
 
 @media (max-width: 700px) {
   :root {
-    --book-w: min(82vw, 345px);
-    --book-h: clamp(410px, 56dvh, 480px);
+    --book-w: min(84vw, 355px);
+    --book-h: clamp(455px, 61dvh, 520px);
+  }
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: clip;
   }
 
   .app-shell {
+    width: 100%;
+    max-width: 100vw;
     min-height: 100dvh;
+    overflow-x: clip;
   }
 
   /* Barra superior en dos filas limpias */
   .topbar {
+    position: relative;
     flex-wrap: wrap;
-    padding: 0.6rem 0.85rem;
-    gap: 0.55rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.9rem;
+    gap: 0.5rem;
   }
 
   .brand {
-    width: 100%;
-    text-align: center;
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .brand-title {
+    font-size: 1.15rem;
+  }
+
+  .brand-sub {
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+  }
+
+  .topbar-right-controls {
+    gap: 0.4rem;
+    flex-shrink: 0;
+    margin-left: 0;
+  }
+
+  .hamburger-btn {
+    display: flex;
   }
 
   .nav-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     width: 100%;
-    justify-content: flex-start;
-    padding-bottom: 0.15rem;
+    gap: 0.3rem;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    border-top: 1px solid rgba(231, 192, 107, 0);
+    pointer-events: none;
+    transform-origin: top center;
+    transform: translateY(-8px) scaleY(0.95);
+    transition:
+      max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease,
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      padding-top 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      padding-bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      margin-top 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease;
   }
 
-  /* Escenario y libro perfectamente centrados */
+  .nav-group.is-open {
+    max-height: 460px;
+    opacity: 1;
+    padding-top: 0.55rem;
+    padding-bottom: 0.15rem;
+    margin-top: 0.15rem;
+    border-top-color: rgba(231, 192, 107, 0.16);
+    pointer-events: auto;
+    transform: translateY(0) scaleY(1);
+  }
+
+  .nav-group .nav-btn {
+    width: 100%;
+    text-align: left;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.72rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(231, 192, 107, 0.1);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.22s ease,
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .nav-group.is-open .nav-btn {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Entrada escalonada al abrir */
+  .nav-group.is-open .nav-btn:nth-child(1) {
+    transition-delay: 0.03s;
+  }
+  .nav-group.is-open .nav-btn:nth-child(2) {
+    transition-delay: 0.06s;
+  }
+  .nav-group.is-open .nav-btn:nth-child(3) {
+    transition-delay: 0.09s;
+  }
+  .nav-group.is-open .nav-btn:nth-child(4) {
+    transition-delay: 0.12s;
+  }
+  .nav-group.is-open .nav-btn:nth-child(5) {
+    transition-delay: 0.15s;
+  }
+  .nav-group.is-open .nav-btn:nth-child(6) {
+    transition-delay: 0.18s;
+  }
+
+  /* Salida rápida y limpia al cerrar */
+  .nav-group:not(.is-open) .nav-btn {
+    transition-delay: 0s;
+  }
+
+  .nav-group .nav-btn.active {
+    background: var(--gold);
+    color: #241208;
+    border-color: var(--gold);
+  }
+
+  /* Escenario y libro centrados con aire equilibrado hacia el footer */
   .stage {
-    padding: 1.1rem 1rem 1.6rem;
+    width: 100%;
+    max-width: 100%;
+    padding: 1.15rem 1rem 1.05rem;
     gap: 0.4rem;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .book-wrapper,
@@ -2534,8 +2745,8 @@ body {
 
   /* Botón ABRIR NUESTRO LIBRO con aire suficiente en móvil */
   .outside-cta {
-    margin-top: 2.15rem;
-    gap: 0.45rem;
+    margin-top: 1.55rem;
+    gap: 0.35rem;
     width: 100%;
     padding: 0 0.5rem;
   }
@@ -2549,16 +2760,102 @@ body {
     font-size: 0.8rem;
   }
 
-  /* Páginas interiores */
+  /* Orden y aire de la página Ex-Libris / Nuestro Amor en móvil */
   .exlibris-wrap {
-    width: 94%;
-    padding: 1rem 0.85rem;
+    width: 90%;
+    padding: 0.72rem 0.65rem;
+    border-width: 6px;
+    transform: rotate(-0.8deg);
+  }
+
+  .exlibris-badge {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 0.35rem;
+    border-radius: 10px;
+  }
+
+  .exlibris-prop {
+    font-size: 0.85rem;
+    margin-top: 0.15rem;
   }
 
   .exlibris-title {
-    font-size: 1.55rem;
+    font-size: 1.32rem;
+    margin: 0.18rem 0 0.45rem;
   }
 
+  .exlibris-meta {
+    padding: 0.28rem 0.55rem;
+    font-size: 0.52rem;
+  }
+
+  .exlibris-meta strong {
+    font-size: 0.78rem;
+  }
+
+  .exlibris-check {
+    margin-top: 0.35rem;
+    font-size: 0.48rem;
+  }
+
+  .quote-block {
+    padding: 0 0.25rem;
+    margin-top: 0.15rem;
+  }
+
+  .quote-block p {
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+
+  .quote-block span {
+    margin-top: 0.2rem;
+    font-size: 0.46rem;
+    letter-spacing: 0.14em;
+  }
+
+  /* Pie de página ordenado con el botón Siguiente bien alineado al centro */
+  .inner-footer {
+    gap: 0.4rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid rgba(126, 28, 51, 0.1);
+  }
+
+  .inner-footer > span:first-child {
+    font-size: 0.5rem;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+
+  .mobile-mini-next-btn {
+    background: var(--burgundy);
+    color: #fff;
+    border: 1px solid rgba(231, 192, 107, 0.45);
+    border-radius: 999px;
+    padding: 0.24rem 0.7rem;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    cursor: pointer;
+    line-height: 1.15;
+    box-shadow: 0 4px 10px rgba(126, 28, 51, 0.25);
+    transition:
+      background 0.2s ease,
+      transform 0.15s ease;
+  }
+
+  .mobile-mini-next-btn:hover {
+    background: var(--burgundy-bright);
+  }
+
+  .mobile-mini-next-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* Resto de páginas interiores en móvil */
   .toc-heading,
   .chapter-title-dark {
     font-size: 1.55rem;
@@ -2567,6 +2864,56 @@ body {
   .toc-card {
     padding: 0.45rem 0.6rem;
     gap: 0.55rem;
+  }
+
+  /* Índice de Capítulos compacto para que entren las 4 tarjetas y el footer en móvil */
+  
+
+  .toc-lead {
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
+
+  .toc-cards {
+    gap: 0.32rem;
+    margin: 0.35rem 0;
+  }
+
+  .toc-card {
+    padding: 0.34rem 0.48rem;
+    gap: 0.4rem;
+    border-radius: 7px;
+  }
+
+  .toc-circle {
+    width: 19px;
+    height: 19px;
+    font-size: 0.7rem;
+  }
+
+  .toc-text strong {
+    font-size: 0.84rem;
+    line-height: 1.1;
+  }
+
+  .toc-text small {
+    font-size: 0.66rem;
+    line-height: 1.15;
+  }
+
+  .toc-pill {
+    font-size: 0.44rem;
+    padding: 0.12rem 0.32rem;
+  }
+
+  .toc-pg {
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+
+  .pill-btn {
+    padding: 0.38rem 0.72rem;
+    font-size: 0.52rem;
   }
 
   .polaroid-grid {
@@ -2631,6 +2978,106 @@ body {
 
   .gallery-wall {
     grid-template-columns: 1fr;
+  }
+
+  .face.back.paper-blush .inner-header {
+    margin-bottom: 0.3rem;
+    gap: 0.4rem;
+  }
+
+  .face.back.paper-blush .inner-header span:first-child {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .mobile-chapter2-merged {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.35rem;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .mobile-chapter2-merged .polaroid-grid {
+    gap: 0.32rem;
+    margin: 0;
+  }
+
+  .mobile-chapter2-merged .polaroid-card {
+    padding: 0.22rem 0.22rem 0.3rem;
+  }
+
+  .mobile-chapter2-merged .polaroid-img {
+    height: 38px;
+  }
+
+  .mobile-chapter2-merged .polaroid-cap {
+    font-size: 0.7rem;
+    margin-top: 0.15rem;
+  }
+
+  .mobile-chapter2-merged .polaroid-sub {
+    font-size: 0.42rem;
+  }
+
+  .mobile-chapter2-merged .more-memories-btn {
+    margin: 0;
+    padding: 0.24rem 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .mobile-chapter2-merged .note-sheet {
+    padding: 0.42rem 0.6rem;
+    border-radius: 8px;
+  }
+
+  .mobile-chapter2-merged .note-top {
+    margin-bottom: 0.15rem;
+  }
+
+  .mobile-chapter2-merged .note-top h3 {
+    font-size: 0.92rem;
+  }
+
+  .mobile-chapter2-merged .note-body {
+    font-size: 0.76rem;
+    line-height: 1.24;
+    max-height: 3.7em;
+    overflow-y: auto;
+    padding-right: 0.2rem;
+  }
+
+  .mobile-chapter2-merged .song-player-box {
+    margin-bottom: 0.45rem;
+    gap: 0.42rem;
+  }
+
+  .mobile-chapter2-merged .song-scrubber {
+    margin: 0.15rem 0 0.12rem;
+    padding: 0 0.15rem;
+  }
+
+  .mobile-chapter2-merged .song-range {
+    height: 6px;
+  }
+
+  .mobile-chapter2-merged .play-mini {
+    width: 26px;
+    height: 26px;
+  }
+
+  .mobile-chapter2-merged .song-meta strong {
+    font-size: 0.56rem;
+  }
+
+  .mobile-chapter2-merged .song-meta span {
+    font-size: 0.48rem;
+  }
+
+  .mobile-chapter2-merged .flip-back-btn {
+    padding: 0.42rem 0.6rem;
+    font-size: 0.54rem;
   }
 }
 
