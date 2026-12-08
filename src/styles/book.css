@@ -1054,7 +1054,7 @@ body {
 }
 
 .note-body {
-  font-family: 'Cormorant Garamond', 'Cormorant', Georgia, serif;;
+  font-family: "Cormorant Garamond", "Cormorant", Georgia, serif;
   max-height: 225px;
   overflow-y: auto;
   padding-right: 0.35rem;
@@ -1595,6 +1595,15 @@ body {
   font-weight: 800;
   letter-spacing: 0.1em;
   cursor: pointer;
+}
+
+.btn-pdf,
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  text-align: center;
 }
 
 @media print {
@@ -3633,7 +3642,11 @@ body {
 
   .sheet:last-of-type .btn-pdf,
   .sheet:last-of-type .btn-whatsapp {
-    padding: 0.46rem 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.46rem 0.45rem;
     font-size: 0.48rem;
     letter-spacing: 0.06em;
     border-radius: 6px;

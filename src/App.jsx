@@ -152,10 +152,25 @@ export default function App() {
     }, 260);
   };
 
-  const handleShareWhatsApp = () => {
-    const url = encodeURIComponent(window.location.href);
-    const text = encodeURIComponent(`${ANNIVERSARY_DATA.whatsappText} ${url}`);
-    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+  const handleShareWhatsapp = () => {
+    const isLocal =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+
+    const promisesSummary = (ANNIVERSARY_DATA.promises || [])
+      .map((p, idx) => `${idx + 1}. ${p.text}`)
+      .join("\n");
+
+    const baseMessage =
+      ANNIVERSARY_DATA.whatsappText ||
+      "Feliz aniversario este 27 de diciembre ❤️ Quise compartirte este recuerdo.";
+
+    const finalText = isLocal
+      ? `${baseMessage}\n\nNuestras promesas:\n${promisesSummary}`
+      : `${baseMessage}\n${window.location.href}`;
+
+    const url = `https://wa.me/?text=${encodeURIComponent(finalText)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const handleNext = () => {
@@ -1430,16 +1445,11 @@ export default function App() {
                         EN PDF
                       </button>
                       <button
+                        type="button"
                         className="btn-whatsapp"
-                        onClick={handleShareWhatsApp}
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "0.3rem",
-                        }}
-                      >
-                        <BookIcon name="send" size={12} /> ENVIAR POR WHATSAPP
+                        onClick={handleShareWhatsapp}
+                      ><BookIcon name="send" size={12} />
+                        ENVIAR POR WHATSAPP
                       </button>
                     </div>
 
