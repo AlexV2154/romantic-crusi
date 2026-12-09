@@ -64,12 +64,17 @@ export default function App() {
     }
 
     if (clamped === 0 && step > 0) {
-      // Deja que las hojas giren y se plieguen antes de ocultar interiores y centrar
       closeTimeoutRef.current = setTimeout(() => {
         setIsBookClosed(true);
       }, 650);
     } else {
       setIsBookClosed(clamped === 0);
+    }
+
+    if (clamped !== step || side !== mobileSide) {
+      const isForward =
+        clamped > step || (clamped === step && side > mobileSide);
+      triggerMobilePageAnim(isForward ? "next" : "prev");
     }
 
     if (clamped !== step) {
@@ -178,6 +183,7 @@ export default function App() {
     if (step === 0) return goTo(1, 0);
     if (mobileSide === 0) {
       playPageFlipSfx();
+      triggerMobilePageAnim("next");
       return setMobileSide(1);
     }
     if (step < TOTAL_SHEETS) return goTo(step + 1, 0);
@@ -188,6 +194,7 @@ export default function App() {
     if (step === 0) return;
     if (mobileSide === 1) {
       playPageFlipSfx();
+      triggerMobilePageAnim("prev");
       return setMobileSide(0);
     }
     goTo(step - 1, step - 1 === 0 ? 0 : 1);
@@ -512,6 +519,27 @@ export default function App() {
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  
+
+  const [mobilePageAnim, setMobilePageAnim] = useState(null);
+  const mobileAnimTimerRef = useRef(null);
+
+  const triggerMobilePageAnim = (dir) => {
+    if (!isMobile) return;
+    if (mobileAnimTimerRef.current) {
+      clearTimeout(mobileAnimTimerRef.current);
+    }
+    setMobilePageAnim(null);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setMobilePageAnim(dir);
+        mobileAnimTimerRef.current = setTimeout(() => {
+          setMobilePageAnim(null);
+        }, 480);
+      });
+    });
+  };
+
   return (
     <div className="app-shell">
       <audio
@@ -641,7 +669,7 @@ export default function App() {
               "--tilt-y": `${tilt.y}deg`,
             }}
           >
-            <div className="book">
+            <div className={`book ${mobilePageAnim ? `mobile-anim-${mobilePageAnim}` : ""}`}>
               <div className="book-back-board" />
 
               {/* HOJA 0: PORTADA (FRENTE) / PÁG 1 EX-LIBRIS (REVERSO) */}
@@ -735,18 +763,17 @@ export default function App() {
                   <div className="inner-footer">
                     <span>+ VOLUMEN I</span>
                     {isMobile && (
-                      <button
-                        type="button"
-                        className="mobile-mini-next-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          playPageFlipSfx();
-                          setMobileSide(1);
-                        }}
-                      >
-                        Siguiente →
-                      </button>
-                    )}
+  <button
+    type="button"
+    className="mobile-mini-next-btn"
+    onClick={(e) => {
+      e.stopPropagation();
+      handleNext();
+    }}
+  >
+    Siguiente →
+  </button>
+)}
                     <span className="folio-num">1</span>
                   </div>
                 </div>

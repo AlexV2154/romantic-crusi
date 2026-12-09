@@ -3754,3 +3754,65 @@ body {
     rgba(155, 35, 63, 0.75)
   );
 }
+
+/* ================= ANIMACIÓN DE PÁGINA EN MÓVIL ================= */
+@media (max-width: 700px) {
+  .stage {
+    perspective: 1200px;
+  }
+
+  .book-wrapper,
+  .tilt-layer,
+  .book,
+  .sheet {
+    transform-style: preserve-3d;
+  }
+
+  @keyframes mobilePageTurnNext {
+    0% {
+      transform: perspective(1000px) rotateY(0deg) translateX(0) scale(1);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      filter: brightness(1);
+    }
+    40% {
+      transform: perspective(1000px) rotateY(-26deg) translateX(-18px) scale(0.97);
+      box-shadow: 18px 18px 36px rgba(0, 0, 0, 0.55);
+      filter: brightness(0.92);
+    }
+    100% {
+      transform: perspective(1000px) rotateY(0deg) translateX(0) scale(1);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      filter: brightness(1);
+    }
+  }
+
+  @keyframes mobilePageTurnPrev {
+    0% {
+      transform: perspective(1000px) rotateY(0deg) translateX(0) scale(1);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      filter: brightness(1);
+    }
+    40% {
+      transform: perspective(1000px) rotateY(26deg) translateX(18px) scale(0.97);
+      box-shadow: -18px 18px 36px rgba(0, 0, 0, 0.55);
+      filter: brightness(0.92);
+    }
+    100% {
+      transform: perspective(1000px) rotateY(0deg) translateX(0) scale(1);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      filter: brightness(1);
+    }
+  }
+
+  .book.mobile-anim-next .sheet.is-active-right .face.front,
+  .book.mobile-anim-next .sheet.is-active-left .face.back {
+    animation: mobilePageTurnNext 0.46s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    transform-origin: left center !important;
+  }
+
+  .book.mobile-anim-prev .sheet.is-active-right .face.front,
+  .book.mobile-anim-prev .sheet.is-active-left .face.back {
+    animation: mobilePageTurnPrev 0.46s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    transform-origin: right center !important;
+  }
+}
