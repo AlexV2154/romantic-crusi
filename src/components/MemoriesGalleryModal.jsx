@@ -1,4 +1,25 @@
+import { useEffect } from "react";
 import { BookIcon } from "./BookIcon";
+
+function isSafeMediaUrl(url) {
+  if (typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/")) return true;
+  if (trimmed.startsWith("blob:")) return true;
+  if (
+    trimmed.startsWith("data:image/") ||
+    trimmed.startsWith("data:audio/")
+  ) {
+    return true;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 export function MemoriesGalleryModal({
   isOpen,
@@ -13,10 +34,35 @@ export function MemoriesGalleryModal({
   onPlayMemorySong,
   onSeekSong,
 }) {
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const activeItem =
     memories.find((m) => m.id === selectedId) || memories[0] || null;
+  const safeActiveImage = isSafeMediaUrl(activeItem?.image)
+    ? activeItem.image
+    : "";
+  const safeActiveAudio = isSafeMediaUrl(activeItem?.audioUrl)
+    ? activeItem.audioUrl
+    : "";
 
   return (
     <div
@@ -52,7 +98,8 @@ export function MemoriesGalleryModal({
           <div className="gallery-wall">
             {memories.map((mem, idx) => {
               const isSelected = activeItem?.id === mem.id;
-              const hasSong = Boolean(mem.audioUrl);
+              const safeImg = isSafeMediaUrl(mem.image) ? mem.image : "";
+              const hasSong = isSafeMediaUrl(mem.audioUrl);
               const isThisPlaying = isSelected && isPlayingSong;
 
               return (
@@ -62,11 +109,13 @@ export function MemoriesGalleryModal({
                   onClick={() => onSelectMemory(mem.id)}
                 >
                   <div className="gallery-mat">
-                    <img
-                      src={mem.image}
-                      alt={mem.title}
-                      className="gallery-photo"
-                    />
+                    {safeImg && (
+                      <img
+                        src={safeImg}
+                        alt={mem.title || "Recuerdo"}
+                        className="gallery-photo"
+                      />
+                    )}
                   </div>
 
                   <div className="gallery-plaque">
@@ -109,17 +158,19 @@ export function MemoriesGalleryModal({
           {activeItem && (
             <aside className="gallery-spotlight">
               <div className="spotlight-label">RECUERDO EN DETALLE</div>
-              <img
-                src={activeItem.image}
-                alt={activeItem.title}
-                className="spotlight-img"
-              />
+              {safeActiveImage && (
+                <img
+                  src={safeActiveImage}
+                  alt={activeItem.title || "Recuerdo en detalle"}
+                  className="spotlight-img"
+                />
+              )}
               <div className="spotlight-date">{activeItem.momentTag}</div>
               <h3 className="spotlight-title">{activeItem.title}</h3>
               <p className="spotlight-note">“{activeItem.note}”</p>
 
               <div className="spotlight-player-box">
-                {activeItem.audioUrl ? (
+                {safeActiveAudio ? (
                   <>
                     <div className="spotlight-player-top">
                       <button

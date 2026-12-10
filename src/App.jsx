@@ -72,9 +72,13 @@ export default function App() {
     }
 
     if (clamped !== step || side !== mobileSide) {
-      const isForward =
-        clamped > step || (clamped === step && side > mobileSide);
-      triggerMobilePageAnim(isForward ? "next" : "prev");
+      if (clamped === 0 && step > 0) {
+        triggerMobilePageAnim("close");
+      } else {
+        const isForward =
+          clamped > step || (clamped === step && side > mobileSide);
+        triggerMobilePageAnim(isForward ? "next" : "prev");
+      }
     }
 
     if (clamped !== step) {
@@ -535,11 +539,10 @@ export default function App() {
         setMobilePageAnim(dir);
         mobileAnimTimerRef.current = setTimeout(() => {
           setMobilePageAnim(null);
-        }, 480);
+        }, 560);
       });
     });
   };
-
   return (
     <div className="app-shell">
       <audio
