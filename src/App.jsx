@@ -166,18 +166,32 @@ export default function App() {
       window.location.hostname === "localhost" ||
       window.location.hostname === "127.0.0.1";
 
-    const promisesSummary = (ANNIVERSARY_DATA.promises || [])
-      .map((p, idx) => `${idx + 1}. ${p.text}`)
-      .join("\n");
+    const promisesSummary = Array.isArray(ANNIVERSARY_DATA.promises)
+      ? ANNIVERSARY_DATA.promises
+          .filter((p) => p && typeof p.text === "string" && p.text.trim())
+          .map((p, idx) => `${idx + 1}. ${p.text.trim()}`)
+          .join("\n")
+      : "";
 
     const baseMessage =
       ANNIVERSARY_DATA.whatsappText ||
       "Feliz aniversario este 27 de diciembre ❤️ Quise compartirte este recuerdo.";
 
-    const finalText = isLocal
-      ? `${baseMessage}\n\nNuestras promesas:\n${promisesSummary}`
-      : `${baseMessage}\n${window.location.href}`;
+    const targetUrl = isLocal
+      ? "https://romantic-crusi-front.netlify.app"
+      : window.location.href;
 
+    const parts = [baseMessage];
+
+    if (promisesSummary) {
+      parts.push(`Nuestras promesas:\n${promisesSummary}`);
+    }
+
+    if (targetUrl) {
+      parts.push(targetUrl);
+    }
+
+    const finalText = parts.join("\n\n");
     const url = `https://wa.me/?text=${encodeURIComponent(finalText)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   };
@@ -523,8 +537,6 @@ export default function App() {
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  
-
   const [mobilePageAnim, setMobilePageAnim] = useState(null);
   const mobileAnimTimerRef = useRef(null);
 
@@ -672,7 +684,9 @@ export default function App() {
               "--tilt-y": `${tilt.y}deg`,
             }}
           >
-            <div className={`book ${mobilePageAnim ? `mobile-anim-${mobilePageAnim}` : ""}`}>
+            <div
+              className={`book ${mobilePageAnim ? `mobile-anim-${mobilePageAnim}` : ""}`}
+            >
               <div className="book-back-board" />
 
               {/* HOJA 0: PORTADA (FRENTE) / PÁG 1 EX-LIBRIS (REVERSO) */}
@@ -766,17 +780,17 @@ export default function App() {
                   <div className="inner-footer">
                     <span>+ VOLUMEN I</span>
                     {isMobile && (
-  <button
-    type="button"
-    className="mobile-mini-next-btn"
-    onClick={(e) => {
-      e.stopPropagation();
-      handleNext();
-    }}
-  >
-    Siguiente →
-  </button>
-)}
+                      <button
+                        type="button"
+                        className="mobile-mini-next-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleNext();
+                        }}
+                      >
+                        Siguiente →
+                      </button>
+                    )}
                     <span className="folio-num">1</span>
                   </div>
                 </div>
@@ -1478,7 +1492,8 @@ export default function App() {
                         type="button"
                         className="btn-whatsapp"
                         onClick={handleShareWhatsapp}
-                      ><BookIcon name="send" size={12} />
+                      >
+                        <BookIcon name="send" size={12} />
                         ENVIAR POR WHATSAPP
                       </button>
                     </div>

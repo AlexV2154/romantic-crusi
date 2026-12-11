@@ -105,7 +105,7 @@ export const ANNIVERSARY_DATA = {
   ],
   loveMeter: {
     overflowMessage: "«¡Mi corazón está completamente desbordado por ti!»",
-    basePercent: 9999999,
+    basePercent: 9999,
     stepIncrement: 123456,
   },
   vouchers: [
@@ -145,5 +145,5 @@ export const ANNIVERSARY_DATA = {
   ],
   milestoneLabel: "2 meses más de amor celebrados",
   whatsappText:
-    "Feliz aniversario este 27 de diciembre ❤️ Acabo de abrir nuestro libro interactivo y quise enviarte este recuerdo por aquí.",
+    "Feliz aniversario este 27 de diciembre ❤️ Quise compartirte este recuerdo.",
 };

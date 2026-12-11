@@ -3686,14 +3686,3 @@ body {
     height: 78px;
   }
 }
-
-iframe#nl-badge-frame,
-iframe[id*="nl-badge"],
-.nl-wrap,
-.nl-badge,
-#nl-badge {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
