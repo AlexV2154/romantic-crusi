@@ -17,7 +17,7 @@ const STEP_LABELS = [
 export default function App() {
   const [step, setStep] = useState(0);
   const [mobileSide, setMobileSide] = useState(0);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 700);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
   // Estado Galería Polaroid (Cap. II)
   const [selectedId, setSelectedId] = useState(
@@ -54,7 +54,7 @@ export default function App() {
   const formattedLovePercent = `${currentLoveValue.toLocaleString("en-US")}%`;
 
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth <= 700);
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
