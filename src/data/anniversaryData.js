@@ -88,7 +88,7 @@ export const ANNIVERSARY_DATA = {
       note: "Nuestro viaje a través de aquel mundo fantástico... he de decir que fue hermoso, como un sueño compartido, y sobre todo mágico por haberlo vivido a tu lado.",
       songTitle: "Te vi venir - Sin Bandera",
       songTime: "03:13",
-      audioUrl: "/public/music/memories/SIN BANDERA - Te vi venir Letra.mp3",
+      audioUrl: "/music/memories/SIN BANDERA - Te vi venir Letra.mp3",
     },
     {
       id: "fantasia",
@@ -99,7 +99,7 @@ export const ANNIVERSARY_DATA = {
       note: "Nuestro viaje a través de aquel mundo fantástico... he de decir que fue hermoso, como un sueño compartido, y sobre todo mágico por haberlo vivido a tu lado.",
       songTitle: "Te vi venir - Sin Bandera",
       songTime: "03:13",
-      audioUrl: "/public/music/memories/SIN BANDERA - Te vi venir Letra.mp3",
+      audioUrl: "/music/memories/SIN BANDERA - Te vi venir Letra.mp3",
     }
     
   ],
