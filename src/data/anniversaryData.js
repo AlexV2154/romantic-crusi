@@ -105,7 +105,7 @@ export const ANNIVERSARY_DATA = {
   ],
   loveMeter: {
     overflowMessage: "«¡Mi corazón está completamente desbordado por ti!»",
-    basePercent: 999999999,
+    basePercent: 999999,
     stepIncrement: 123456,
   },
   vouchers: [
