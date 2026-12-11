@@ -25,6 +25,13 @@ export default function App() {
   );
   const [isFlippingNote, setIsFlippingNote] = useState(false);
   const [isPlayingSong, setIsPlayingSong] = useState(false);
+  const [isLoadingSong, setIsLoadingSong] = useState(false);
+  const [loadedImages, setLoadedImages] = useState({});
+
+  const markImageLoaded = (src) => {
+    if (!src) return;
+    setLoadedImages((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
+  };
 
   const [memories] = useState(ANNIVERSARY_DATA.memories);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
@@ -378,6 +385,7 @@ export default function App() {
       if (memAudio && !memAudio.paused) {
         memAudio.pause();
         setIsPlayingSong(false);
+        setIsLoadingSong(false);
       }
 
       userMutedRef.current = false;
@@ -451,6 +459,7 @@ export default function App() {
     if (!memAudio.paused) {
       memAudio.pause();
       setIsPlayingSong(false);
+      setIsLoadingSong(false);
       return;
     }
 
@@ -465,12 +474,15 @@ export default function App() {
       memAudio.src = activeMemory.audioUrl;
     }
 
+    setIsLoadingSong(true);
     memAudio
       .play()
       .then(() => {
+        setIsLoadingSong(false);
         setIsPlayingSong(true);
       })
       .catch(() => {
+        setIsLoadingSong(false);
         setIsPlayingSong(false);
         setMemoryAudioNotice("No se pudo reproducir este archivo de audio");
       });
@@ -495,6 +507,7 @@ export default function App() {
     pendingPlayIdRef.current = null;
 
     setIsPlayingSong(false);
+    setIsLoadingSong(Boolean(shouldAutoPlay));
     setMemoryAudioNotice("");
     setSongCurrentTime(0);
     setSongDuration(0);
@@ -517,8 +530,14 @@ export default function App() {
         }
         memAudio
           .play()
-          .then(() => setIsPlayingSong(true))
-          .catch(() => setIsPlayingSong(false));
+          .then(() => {
+            setIsLoadingSong(false);
+            setIsPlayingSong(true);
+          })
+          .catch(() => {
+            setIsLoadingSong(false);
+            setIsPlayingSong(false);
+          });
       }
     } else {
       memAudio.removeAttribute("src");
@@ -555,6 +574,7 @@ export default function App() {
       });
     });
   };
+
   return (
     <div className="app-shell">
       <audio
@@ -575,11 +595,23 @@ export default function App() {
         onTimeUpdate={(e) => {
           setSongCurrentTime(e.currentTarget.currentTime || 0);
         }}
+        onWaiting={() => setIsLoadingSong(true)}
+        onCanPlay={() => setIsLoadingSong(false)}
+        onPlaying={() => {
+          setIsLoadingSong(false);
+          setIsPlayingSong(true);
+        }}
         onEnded={() => {
+          setIsLoadingSong(false);
           setIsPlayingSong(false);
           setSongCurrentTime(0);
         }}
         onPause={() => setIsPlayingSong(false)}
+        onError={() => {
+          setIsLoadingSong(false);
+          setIsPlayingSong(false);
+          setMemoryAudioNotice("No se pudo reproducir este archivo de audio");
+        }}
       />
 
       {showIntro && (
@@ -899,7 +931,9 @@ export default function App() {
                             <img
                               src={mem.image}
                               alt={mem.title}
-                              className="polaroid-img"
+                              onLoad={() => markImageLoaded(mem.image)}
+                              onError={() => markImageLoaded(mem.image)}
+                              className={`polaroid-img ${!loadedImages[mem.image] ? "media-skeleton" : ""}`}
                             />
                             <div className="polaroid-cap">{mem.title}</div>
                             <div className="polaroid-sub">{mem.dateLabel}</div>
@@ -937,17 +971,30 @@ export default function App() {
                                 type="button"
                                 className="play-mini"
                                 onClick={handleToggleMemorySong}
-                                title={isPlayingSong ? "Pausar" : "Reproducir"}
+                                title={
+                                  isLoadingSong
+                                    ? "Cargando..."
+                                    : isPlayingSong
+                                      ? "Pausar"
+                                      : "Reproducir"
+                                }
                                 style={{
                                   display: "inline-flex",
                                   alignItems: "center",
                                   justifyContent: "center",
                                 }}
                               >
-                                <BookIcon
-                                  name={isPlayingSong ? "pause" : "play"}
-                                  size={11}
-                                />
+                                {isLoadingSong ? (
+                                  <span
+                                    className="audio-loading-spinner"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <BookIcon
+                                    name={isPlayingSong ? "pause" : "play"}
+                                    size={11}
+                                  />
+                                )}
                               </button>
                             ) : (
                               <span
@@ -972,7 +1019,9 @@ export default function App() {
                                   </strong>
                                   <span>
                                     {memoryAudioNotice ||
-                                      `${isPlayingSong ? "Reproduciendo" : "Listo"} · ${formatSeconds(songCurrentTime)} / ${songDuration > 0 ? formatSeconds(songDuration) : activeMemory.songTime || "02:30"}`}
+                                      (isLoadingSong
+                                        ? "Cargando canción..."
+                                        : `${isPlayingSong ? "Reproduciendo" : "Listo"} · ${formatSeconds(songCurrentTime)} / ${songDuration > 0 ? formatSeconds(songDuration) : activeMemory.songTime || "02:30"}`)}
                                   </span>
                                 </>
                               ) : (
@@ -1040,7 +1089,9 @@ export default function App() {
                             <img
                               src={mem.image}
                               alt={mem.title}
-                              className="polaroid-img"
+                              onLoad={() => markImageLoaded(mem.image)}
+                              onError={() => markImageLoaded(mem.image)}
+                              className={`polaroid-img ${!loadedImages[mem.image] ? "media-skeleton" : ""}`}
                             />
                             <div className="polaroid-cap">{mem.title}</div>
                             <div className="polaroid-sub">{mem.dateLabel}</div>
@@ -1107,7 +1158,9 @@ export default function App() {
                           <img
                             src={activeMemory.image}
                             alt={activeMemory.title}
-                            className="note-side-thumb"
+                            onLoad={() => markImageLoaded(activeMemory.image)}
+                            onError={() => markImageLoaded(activeMemory.image)}
+                            className={`note-side-thumb ${!loadedImages[activeMemory.image] ? "media-skeleton" : ""}`}
                           />
                         )}
                         <div className="note-title-group">
@@ -1128,17 +1181,30 @@ export default function App() {
                             type="button"
                             className="play-mini"
                             onClick={handleToggleMemorySong}
-                            title={isPlayingSong ? "Pausar" : "Reproducir"}
+                            title={
+                              isLoadingSong
+                                ? "Cargando..."
+                                : isPlayingSong
+                                  ? "Pausar"
+                                  : "Reproducir"
+                            }
                             style={{
                               display: "inline-flex",
                               alignItems: "center",
                               justifyContent: "center",
                             }}
                           >
-                            <BookIcon
-                              name={isPlayingSong ? "pause" : "play"}
-                              size={12}
-                            />
+                            {isLoadingSong ? (
+                              <span
+                                className="audio-loading-spinner"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <BookIcon
+                                name={isPlayingSong ? "pause" : "play"}
+                                size={12}
+                              />
+                            )}
                           </button>
                         ) : (
                           <span
@@ -1162,7 +1228,9 @@ export default function App() {
                               </strong>
                               <span>
                                 {memoryAudioNotice ||
-                                  `${isPlayingSong ? "Reproduciendo" : "Listo"} · ${formatSeconds(songCurrentTime)} / ${songDuration > 0 ? formatSeconds(songDuration) : activeMemory.songTime || "02:30"}`}
+                                  (isLoadingSong
+                                    ? "Cargando canción..."
+                                    : `${isPlayingSong ? "Reproduciendo" : "Listo"} · ${formatSeconds(songCurrentTime)} / ${songDuration > 0 ? formatSeconds(songDuration) : activeMemory.songTime || "02:30"}`)}
                               </span>
                             </>
                           ) : (
@@ -1516,7 +1584,7 @@ export default function App() {
               <BookIcon name="chevron-left" size={14} />
             </button>
             <p className="outside-hint">
-              • Toca para desatar el lazo y recorrer nuestras memorias •
+              - Toca para desatar el lazo y recorrer nuestras memorias •
             </p>
           </div>
         </div>
@@ -1560,6 +1628,7 @@ export default function App() {
         selectedId={activeMemory?.id}
         onSelectMemory={(id) => handleSelectMemory(id)}
         isPlayingSong={isPlayingSong}
+        isLoadingSong={isLoadingSong}
         songCurrentTime={songCurrentTime}
         songDuration={songDuration}
         formatSeconds={formatSeconds}

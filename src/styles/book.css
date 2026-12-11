@@ -3686,3 +3686,39 @@ body {
     height: 78px;
   }
 }
+
+@keyframes shimmerPulse {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes spinLoader {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.media-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(126, 28, 51, 0.14) 25%,
+    rgba(231, 192, 107, 0.28) 50%,
+    rgba(126, 28, 51, 0.14) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerPulse 1.35s ease-in-out infinite;
+}
+
+.audio-loading-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spinLoader 0.75s linear infinite;
+}

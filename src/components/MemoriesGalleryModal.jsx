@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BookIcon } from "./BookIcon";
 
 function isSafeMediaUrl(url) {
@@ -28,12 +28,19 @@ export function MemoriesGalleryModal({
   selectedId,
   onSelectMemory,
   isPlayingSong,
+  isLoadingSong = false,
   songCurrentTime,
   songDuration,
   formatSeconds,
   onPlayMemorySong,
   onSeekSong,
 }) {
+  const [loadedImages, setLoadedImages] = useState({});
+  const markImageLoaded = (src) => {
+    if (!src) return;
+    setLoadedImages((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
+  };
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -63,6 +70,7 @@ export function MemoriesGalleryModal({
   const safeActiveAudio = isSafeMediaUrl(activeItem?.audioUrl)
     ? activeItem.audioUrl
     : "";
+  const isActiveSongLoading = activeItem?.id === selectedId && isLoadingSong;
 
   return (
     <div
@@ -101,6 +109,7 @@ export function MemoriesGalleryModal({
               const safeImg = isSafeMediaUrl(mem.image) ? mem.image : "";
               const hasSong = isSafeMediaUrl(mem.audioUrl);
               const isThisPlaying = isSelected && isPlayingSong;
+              const isThisLoading = isSelected && isLoadingSong;
 
               return (
                 <article
@@ -113,7 +122,9 @@ export function MemoriesGalleryModal({
                       <img
                         src={safeImg}
                         alt={mem.title || "Recuerdo"}
-                        className="gallery-photo"
+                        onLoad={() => markImageLoaded(safeImg)}
+                        onError={() => markImageLoaded(safeImg)}
+                        className={`gallery-photo ${!loadedImages[safeImg] ? "media-skeleton" : ""}`}
                       />
                     )}
                   </div>
@@ -134,13 +145,30 @@ export function MemoriesGalleryModal({
                           type="button"
                           className="gallery-mini-play"
                           onClick={() => onPlayMemorySong(mem)}
-                          title={isThisPlaying ? "Pausar" : "Reproducir"}
+                          title={
+                            isThisLoading
+                              ? "Cargando..."
+                              : isThisPlaying
+                                ? "Pausar"
+                                : "Reproducir"
+                          }
                         >
-                          <BookIcon
-                            name={isThisPlaying ? "pause" : "play"}
-                            size={11}
-                          />
-                          <span>{mem.songTitle || "Nuestra canción"}</span>
+                          {isThisLoading ? (
+                            <span
+                              className="audio-loading-spinner"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <BookIcon
+                              name={isThisPlaying ? "pause" : "play"}
+                              size={11}
+                            />
+                          )}
+                          <span>
+                            {isThisLoading
+                              ? "Cargando..."
+                              : mem.songTitle || "Nuestra canción"}
+                          </span>
                         </button>
                       ) : (
                         <div className="gallery-no-music">
@@ -162,7 +190,9 @@ export function MemoriesGalleryModal({
                 <img
                   src={safeActiveImage}
                   alt={activeItem.title || "Recuerdo en detalle"}
-                  className="spotlight-img"
+                  onLoad={() => markImageLoaded(safeActiveImage)}
+                  onError={() => markImageLoaded(safeActiveImage)}
+                  className={`spotlight-img ${!loadedImages[safeActiveImage] ? "media-skeleton" : ""}`}
                 />
               )}
               <div className="spotlight-date">{activeItem.momentTag}</div>
@@ -178,9 +208,11 @@ export function MemoriesGalleryModal({
                         className="play-mini"
                         onClick={() => onPlayMemorySong(activeItem)}
                         title={
-                          activeItem.id === selectedId && isPlayingSong
-                            ? "Pausar"
-                            : "Reproducir"
+                          isActiveSongLoading
+                            ? "Cargando..."
+                            : activeItem.id === selectedId && isPlayingSong
+                              ? "Pausar"
+                              : "Reproducir"
                         }
                         style={{
                           display: "inline-flex",
@@ -188,14 +220,21 @@ export function MemoriesGalleryModal({
                           justifyContent: "center",
                         }}
                       >
-                        <BookIcon
-                          name={
-                            activeItem.id === selectedId && isPlayingSong
-                              ? "pause"
-                              : "play"
-                          }
-                          size={12}
-                        />
+                        {isActiveSongLoading ? (
+                          <span
+                            className="audio-loading-spinner"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <BookIcon
+                            name={
+                              activeItem.id === selectedId && isPlayingSong
+                                ? "pause"
+                                : "play"
+                            }
+                            size={12}
+                          />
+                        )}
                       </button>
 
                       <div className="song-meta">
@@ -204,7 +243,9 @@ export function MemoriesGalleryModal({
                         </strong>
                         <span>
                           {activeItem.id === selectedId
-                            ? `${isPlayingSong ? "Reproduciendo" : "Listo"} · ${formatSeconds(songCurrentTime)} / ${songDuration > 0 ? formatSeconds(songDuration) : activeItem.songTime || "02:30"}`
+                            ? isLoadingSong
+                              ? "Cargando canción..."
+                              : `${isPlayingSong ? "Reproduciendo" : "Listo"} · ${formatSeconds(songCurrentTime)} / ${songDuration > 0 ? formatSeconds(songDuration) : activeItem.songTime || "02:30"}`
                             : `Listo · 00:00 / ${activeItem.songTime || "02:30"}`}
                         </span>
                       </div>
