@@ -102,16 +102,27 @@ export const ANNIVERSARY_DATA = {
       audioUrl: "/music/memories/The Weeknd - High For This (Sub. Español).mp3",
     },
     {
+      id: "karaoke",
+      title: "Karaoke juntos",
+      dateLabel: "13 DIC 2026",
+      momentTag: "13 DICIEMBRE 2026",
+      image: "/images/memories/karaoke-crusi.jpg",
+      note: "El karaoke, nuestro rincón especial, donde entre melodías y miradas cómplices nos dejamos llevar por el corazón y dimos ese hermoso paso juntos.",
+      songTitle: "Regresa - Eva Ayllon",
+      songTime: "04:36",
+      audioUrl: "/music/memories/EVA AYLLON - Regresa LETRA.mp3",
+    },
+    {
       id: "parque",
       title: "Parque del Amor",
       dateLabel: "13 DIC 2026",
       momentTag: "13 DICIEMBRE 2026",
       image: "/images/memories/cruci-parque.jpeg",
       note: "El Parque del Amor, donde tu calidez me envolvió por completo y el mundo pareció detenerse a nuestro alrededor, un instante que quedó grabado para siempre en mi memoria",
-      songTitle: " High For This - The Weekend",
-      songTime: "04:11",
-      audioUrl: "/music/memories/The Weeknd - High For This (Sub. Español).mp3",
-    },
+      songTitle: "Flor Pálida - Marc Anthony",
+      songTime: "04:36",
+      audioUrl: "/music/memories/Marc Anthony - Flor Pálida (Letra Lyrics).mp3",
+    }
 
   ],
   loveMeter: {
