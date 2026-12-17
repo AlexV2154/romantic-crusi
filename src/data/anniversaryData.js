@@ -164,6 +164,11 @@ export const ANNIVERSARY_DATA = {
       text: "Prometo reírnos incluso en los días nublados, abrazándote más fuerte cuando arrecie la tormenta.",
       footer: "REFUGIO INCONDICIONAL · ETERNO",
     },
+    {
+      num: "4",
+      text: "Prometo reírnos incluso en los días nublados, abrazándote más fuerte cuando arrecie la tormenta.",
+      footer: "REFUGIO INCONDICIONAL · ETERNO",
+    }
   ],
   milestoneLabel: "2 meses más de amor celebrados",
   whatsappText:
