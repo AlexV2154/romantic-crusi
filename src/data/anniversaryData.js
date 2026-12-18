@@ -131,7 +131,7 @@ export const ANNIVERSARY_DATA = {
     stepIncrement: 123456,
   },
   vouchers: [
-    "Cena romántica a la luz de las velas + masaje relajante sin prisa",
+    "Cena romántica a la luz de las velas",
     "Desayuno en la cama con tu café o bebida favorita",
     "Noche de películas y mimos con palomitas ilimitadas",
     "Paseo al atardecer eligiendo tú el rumbo y la música",
