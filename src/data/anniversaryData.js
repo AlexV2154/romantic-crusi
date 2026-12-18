@@ -141,12 +141,12 @@ export const ANNIVERSARY_DATA = {
   epilogue: {
     greeting: "Mi amor,",
     paragraph1:
-      "Celebrar este 27 de diciembre contigo es recordar que cada día a tu lado ha sido el mejor regalo. Gracias por tus abrazos cuando el mundo pesa, por tus risas cómplices en madrugadas interminables, y por elegir caminar conmigo en cada capítulo.",
+      "Mi amor... ¿Te acuerdas de ese momento en que todo cambió? Cuando por fin nos encontramos, el tiempo pareció bajar la voz solo para nosotros y ese día se quedó grabado bien hondo, como lo más luminoso que me ha pasado en la vida. Caminar a tu lado por ese mundo fantástico fue como estar dentro de un sueño despierto. Cada rincón brillaba distinto, pero lo más bonito de todo no estaba en el paisaje... era sentir tu mano apretando la mía y saber que eras tú. Y después llegó lo que tanto esperaba en silencio: verte de frente, sin pantallas ni distancias entre los dos. Fue increíble... aunque te lo digo bajito: estaba tan nervioso que se me olvidó qué decir y qué hacer. Bastó que tomaras mi mano para que se me quitara el temblor y entendiera, clarito, que mi lugar era ahí. Nuestra primera cita en persona, jejeje... dime la verdad al oído, amor: ¿te gustó tanto como a mí o sí te dejé sin palabras?",
     paragraph2:
-      "Nuestra historia no cabe en estas páginas, porque se sigue escribiendo cada segundo que respiramos juntos, en cada mirada secreta y en los pequeños pactos que solo nosotros entendemos.",
+      "Desde entonces, cada recuerdo contigo se ha vuelto un lugar al que siempre quiero volver. Me acuerdo de esa tarde en aquel parque , cuando tu calidez me envolvió por completo y el mundo entero pareció quedarse quieto para guardar ese instante solo para nosotros. Y del karaoke, nuestro rincón secreto, donde entre canciones, miradas que decían todo y el corazón latiendo fuerte, nos atrevimos a dar ese paso juntos. Y despertar teniéndote entre mis brazos... es tan suave y tan profundo que cuesta decirlo en voz alta. Sentir el calor de tu piel y recorrerte despacio encendió algo tan real que, cada vez que lo pienso, me vuelve a estremecer. Gracias por existir, por llegar así a mi vida y por hacerme tan feliz cada día.",
     highlightQuote: "“Te amo hoy, mañana y en cada aniversario por venir.”",
     signoffTop: "Con todo mi amor,",
-    signoffBold: "por siempre tu cómplice.",
+    signoffBold: "Franccesco",
   },
   promises: [
     {

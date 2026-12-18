@@ -1446,17 +1446,20 @@ export default function App() {
                     <span>• 27 DE DICIEMBRE</span>
                   </div>
 
-                  <div>
+                  <div className="letter-content">
                     <h2 className="chapter-title-dark">Carta a Mi Amor</h2>
                     <p className="letter-salutation">
                       {ANNIVERSARY_DATA.epilogue.greeting}
                     </p>
-                    <p className="letter-body dropcap">
-                      {ANNIVERSARY_DATA.epilogue.paragraph1}
-                    </p>
-                    <p className="letter-body">
-                      {ANNIVERSARY_DATA.epilogue.paragraph2}
-                    </p>
+
+                    <div className="letter-scroll">
+                      <p className="letter-body dropcap">
+                        {ANNIVERSARY_DATA.epilogue.paragraph1}
+                      </p>
+                      <p className="letter-body">
+                        {ANNIVERSARY_DATA.epilogue.paragraph2}
+                      </p>
+                    </div>
 
                     <div className="letter-quote-box">
                       {ANNIVERSARY_DATA.epilogue.highlightQuote}
