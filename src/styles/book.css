@@ -2733,11 +2733,8 @@ body {
   }
 
   .gallery-exhibition {
-    padding: 1rem;
+    max-height: 94vh;
     max-height: 94dvh;
-    border-radius: 14px;
-    display: flex;
-    flex-direction: column;
   }
 
   .gallery-top {
@@ -2777,8 +2774,17 @@ body {
 
 @media (max-width: 700px) {
   :root {
+    /* Respaldos compatibles con navegadores antiguos */
+    --book-w: 84vw;
     --book-w: min(84vw, 355px);
-    --book-h: clamp(435px, 57dvh, 495px);
+    --book-h: 460px; /* respaldo fijo seguro */
+    --book-h: clamp(435px, 57vh, 495px);
+  }
+
+  @supports (height: 100dvh) {
+    :root {
+      --book-h: clamp(435px, 57dvh, 495px);
+    }
   }
 
   .cursor-light {
@@ -2787,6 +2793,7 @@ body {
 
   .app-shell {
     max-width: 100vw;
+    min-height: 100vh;
     min-height: 100dvh;
   }
 
@@ -2940,6 +2947,7 @@ body {
     right: auto;
     width: var(--book-w);
     height: var(--book-h);
+    min-height: 435px; /* evita que jamás se aplaste */
     margin: 0 auto !important;
     transform: none !important;
   }
@@ -3405,10 +3413,9 @@ body {
   }
 
   .face.front.paper-blush .note-body {
+    max-height: 185px;
+    max-height: clamp(145px, 24vh, 205px);
     max-height: clamp(145px, 24dvh, 205px);
-    font-size: 0.96rem;
-    line-height: 1.5;
-    padding-right: 0.3rem;
   }
 
   /* Capítulo III, Epílogo y Promesas en móvil */
@@ -3593,9 +3600,8 @@ body {
   }
 
   .gallery-exhibition {
-    padding: 0.85rem;
+    max-height: 95vh;
     max-height: 95dvh;
-    border-radius: 12px;
   }
 
   .gallery-top {
