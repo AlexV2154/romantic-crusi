@@ -2582,9 +2582,25 @@ body {
     display: none !important;
   }
 
-  .sheet:nth-of-type(4) .face.front,
-  .sheet:nth-of-type(5) .face.back {
-    display: none !important;
+  .sheet:nth-of-type(4),
+  .sheet:nth-of-type(5) {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sheet:nth-of-type(4) .face.back,
+  .sheet:nth-of-type(5) .face.front {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
   }
 
   .sheet .face {
@@ -2985,7 +3001,6 @@ body {
   .sheet:not(.is-active-left):not(.is-active-right) {
     opacity: 0;
     visibility: hidden !important;
-    pointer-events: none;
   }
 
   .sheet.is-active-right .face.front,
